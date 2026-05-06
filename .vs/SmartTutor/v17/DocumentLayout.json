@@ -1,0 +1,159 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|d:\\k\u1EF3 1 n\u0103m 4\\doan\\smarttutor\\controllers\\accountapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|solutionrelative:controllers\\accountapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|d:\\k\u1EF3 1 n\u0103m 4\\doan\\smarttutor\\views\\lessons\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|solutionrelative:views\\lessons\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|d:\\k\u1EF3 1 n\u0103m 4\\doan\\smarttutor\\views\\lessons\\edit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|solutionrelative:views\\lessons\\edit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|d:\\k\u1EF3 1 n\u0103m 4\\doan\\smarttutor\\views\\lessons\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|solutionrelative:views\\lessons\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|d:\\k\u1EF3 1 n\u0103m 4\\doan\\smarttutor\\views\\home\\previewlesson.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|solutionrelative:views\\home\\previewlesson.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|d:\\k\u1EF3 1 n\u0103m 4\\doan\\smarttutor\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|solutionrelative:views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|d:\\k\u1EF3 1 n\u0103m 4\\doan\\smarttutor\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{1BE47E7D-0046-4957-B762-9BECF0329416}|SmartTutor.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 5,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{b1e99781-ab81-11d0-b683-00aa00a3ee26}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{e8b06f53-6d01-11d2-aa7d-00c04f990343}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "AccountApiController.cs",
+              "DocumentMoniker": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Controllers\\AccountApiController.cs",
+              "RelativeDocumentMoniker": "Controllers\\AccountApiController.cs",
+              "ToolTip": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Controllers\\AccountApiController.cs",
+              "RelativeToolTip": "Controllers\\AccountApiController.cs",
+              "ViewState": "AQIAAAsAAAAAAAAAAAAxwAAAAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-06T13:36:28.002Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Lessons\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Lessons\\Index.cshtml",
+              "ToolTip": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Lessons\\Index.cshtml",
+              "RelativeToolTip": "Views\\Lessons\\Index.cshtml",
+              "ViewState": "AQIAAC0AAAAAAAAAAAAAAAAAAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-06T13:36:20.179Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Edit.cshtml",
+              "DocumentMoniker": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Lessons\\Edit.cshtml",
+              "RelativeDocumentMoniker": "Views\\Lessons\\Edit.cshtml",
+              "ToolTip": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Lessons\\Edit.cshtml",
+              "RelativeToolTip": "Views\\Lessons\\Edit.cshtml",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-06T13:36:18.568Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Create.cshtml",
+              "DocumentMoniker": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Lessons\\Create.cshtml",
+              "RelativeDocumentMoniker": "Views\\Lessons\\Create.cshtml",
+              "ToolTip": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Lessons\\Create.cshtml",
+              "RelativeToolTip": "Views\\Lessons\\Create.cshtml",
+              "ViewState": "AQIAADwAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-06T13:36:15.021Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "PreviewLesson.cshtml",
+              "DocumentMoniker": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Home\\PreviewLesson.cshtml",
+              "RelativeDocumentMoniker": "Views\\Home\\PreviewLesson.cshtml",
+              "ToolTip": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Home\\PreviewLesson.cshtml",
+              "RelativeToolTip": "Views\\Home\\PreviewLesson.cshtml",
+              "ViewState": "AQIAABIAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-06T13:18:31.864Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Home\\Index.cshtml",
+              "ToolTip": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "Views\\Home\\Index.cshtml",
+              "ViewState": "AQIAAJkAAAAAAAAAAAAwwL8AAAAPAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T01:12:59.395Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\appsettings.json",
+              "RelativeDocumentMoniker": "appsettings.json",
+              "ToolTip": "D:\\K\u1EF3 1 n\u0103m 4\\DoAn\\SmartTutor\\appsettings.json",
+              "RelativeToolTip": "appsettings.json",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAABUAAAABAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-03-15T13:53:02.474Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

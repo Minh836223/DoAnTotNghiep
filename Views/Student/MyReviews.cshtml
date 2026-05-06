@@ -9,7 +9,7 @@
             <i class="bi bi-star-fill fs-4"></i>
         </div>
         <div>
-            <h2 class="fw-bold mb-0">Quản lý Đánh giá khóa học</h2>
+            <h2 class="fw-bold mb-0">Đánh giá khóa học</h2>
             <p class="text-muted mb-0">Nơi bạn chia sẻ cảm nhận và đóng góp ý kiến cho các khóa học đã tham gia.</p>
         </div>
     </div>
@@ -48,12 +48,21 @@
                             }
                         </div>
 
-                        <div class="bg-primary text-white p-4 text-center">
-                            <i class="bi bi-journal-bookmark-fill" style="font-size: 3rem; opacity: 0.8;"></i>
-                            <h5 class="fw-bold mt-2 text-truncate px-2">@enrollment.Course.CourseName</h5>
+                        <div class="position-relative overflow-hidden" style="height: 160px;">
+                            @if (!string.IsNullOrEmpty(enrollment.Course.Thumbnail))
+                            {
+                                <img src="@enrollment.Course.Thumbnail" alt="@enrollment.Course.CourseName" class="card-img-top h-100 w-100 shadow-sm" style="object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <div class="bg-primary text-white text-center d-flex align-items-center justify-content-center h-100">
+                                    <i class="bi bi-journal-bookmark-fill" style="font-size: 4rem; opacity: 0.5;"></i>
+                                </div>
+                            }
                         </div>
                         
                         <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-3 text-truncate" title="@enrollment.Course.CourseName">@enrollment.Course.CourseName</h5>
                             <div class="mb-4">
                                 <div class="d-flex justify-content-between mb-2">
                                     <span class="small text-muted fw-semibold">Tiến độ bài học:</span>
@@ -145,7 +154,7 @@
                                                 <label class="form-label fw-bold">Chia sẻ ý kiến chi tiết:</label>
                                                 <textarea name="comment" class="form-control border-light shadow-sm" rows="4" 
                                                           style="background-color: #f8f9fa;"
-                                                          placeholder="Khóa học có điểm nào bạn tâm đắc hoặc cần cải thiện không?">@item.ExistingReview?.Comment</textarea>
+                                                          placeholder="Khóa học có điểm nào bạn tâm đắc hoặc cần cải thiện không?" required>@item.ExistingReview?.Comment</textarea>
                                             </div>
                                         </div>
                                         <div class="modal-footer border-0 p-4 pt-0">

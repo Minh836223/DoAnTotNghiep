@@ -1,228 +1,677 @@
 @model IEnumerable<SmartTutor.Models.Course>
 @{
-    ViewData["Title"] = "Trang chủ - Khóa học";
+    ViewData["Title"] = "Trang chủ - SmartTutor";
     int currentPage  = ViewBag.CurrentPage ?? 1;
     int totalPages   = ViewBag.TotalPages   ?? 1;
     int totalCount   = ViewBag.TotalCount   ?? 0;
     string? search   = ViewBag.SearchQuery  as string;
     int? catId       = ViewBag.CategoryId   as int?;
+
+    int statCourses      = ViewBag.StatCourses ?? 0;
+    int statSatisfaction = ViewBag.StatSatisfaction ?? 0;
+    int statStudents     = ViewBag.StatStudents ?? 0;
+
+    var topReviews = ViewBag.TopReviews as List<SmartTutor.Models.CourseReview> ?? new List<SmartTutor.Models.CourseReview>();
+    var categoriesList = ViewBag.Categories as List<SmartTutor.Models.Category> ?? new List<SmartTutor.Models.Category>();
 }
 
-<!-- ═══════════════════════ HERO SECTION ═══════════════════════ -->
-<div class="rounded-4 shadow-lg p-5 mb-5 text-white overflow-hidden position-relative"
-     style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid rgba(255,255,255,0.1);">
-     
-    <!-- Trang trí lớp nền bằng các khối Blob mờ ảo -->
-    <div class="position-absolute" style="top:-100px; right:-100px; width:400px; height:400px; background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, rgba(99,102,241,0) 70%); filter:blur(60px); z-index:0;"></div>
-    <div class="position-absolute" style="bottom:-50px; left:10%; width:300px; height:300px; background: radial-gradient(circle, rgba(168,85,247,0.15) 0%, rgba(168,85,247,0) 70%); filter:blur(50px); z-index:0;"></div>
-
-    <div class="row align-items-center position-relative" style="z-index: 1;">
-        <div class="col-md-7">
-            <h1 class="display-4 fw-bold mb-3">
-                <span class="text-white">Khơi dậy</span> 
-                <span class="gradient-text" style="background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">tiềm năng</span> 
-                <span class="text-white">của bạn</span>
-            </h1>
-            <p class="lead mb-4" style="opacity:.9; max-width: 550px;">Nền tảng học trực tuyến thông minh — kết nối bạn với tri thức tương lai thông qua sự hỗ trợ của AI 24/7.</p>
-            <div class="d-flex gap-3">
-                <a href="#course-catalog" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">
-                    <i class="bi bi-rocket-takeoff me-2"></i> Khám phá ngay
-                </a>
-            </div>
-        </div>
-        <div class="col-md-5 text-center d-none d-md-block">
-            <div class="pulse-primary rounded-circle d-inline-block p-4" style="background: rgba(99,102,241,0.1);">
-                <i class="bi bi-mortarboard-fill" style="font-size:7rem; color:#818cf8; filter: drop-shadow(0 0 20px rgba(99,102,241,0.4));"></i>
-            </div>
-        </div>
+<!-- ══════════════════════════════════════════════════════════════════════
+     1. HERO BANNER CAROUSEL
+     ══════════════════════════════════════════════════════════════════════ -->
+<div id="heroBanner" class="carousel slide hero-carousel" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroBanner" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#heroBanner" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#heroBanner" data-bs-slide-to="2"></button>
     </div>
-</div>
-
-<!-- ═══════════════════════ COURSE GRID ═══════════════════════ -->
-<div class="d-flex justify-content-between align-items-center mb-4" id="course-catalog">
-    <h4 class="fw-bold m-0 border-start border-4 border-primary ps-3">
-        @if (!string.IsNullOrEmpty(search))
-        {
-            <text>Kết quả cho "<span class="text-primary">@search</span>"</text>
-        }
-        else
-        {
-            <text>Dành cho bạn</text>
-        }
-    </h4>
-    <span class="badge bg-light text-muted border px-3 py-2 rounded-pill">Hiển thị @Model.Count() / @totalCount khóa học</span>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
-    @foreach (var item in Model)
-    {
-        <div class="col">
-            <div class="card h-100 shadow-sm border-0 course-card bg-white">
-                <!-- Thumbnail / Placeholder -->
-                @{
-                    var icon  = item.Category switch {
-                        "Lập trình"              => "bi-code-slash",
-                        "Khoa học Dữ liệu"       => "bi-bar-chart-line",
-                        "Thiết kế"               => "bi-palette",
-                        "Kinh doanh & Phân tích" => "bi-briefcase",
-                        _                        => "bi-journal-code"
-                    };
-                    var color = item.Category switch {
-                        "Lập trình"              => "linear-gradient(135deg,#6366f1,#818cf8)",
-                        "Khoa học Dữ liệu"       => "linear-gradient(135deg,#06b6d4,#3b82f6)",
-                        "Thiết kế"               => "linear-gradient(135deg,#ec4899,#f43f5e)",
-                        "Kinh doanh & Phân tích" => "linear-gradient(135deg,#10b981,#059669)",
-                        _                        => "linear-gradient(135deg,#475569,#1e293b)"
-                    };
-                }
-                <div class="position-relative overflow-hidden" style="height:190px;">
-                    @if (!string.IsNullOrEmpty(item.Thumbnail))
+    <div class="carousel-inner">
+        <!-- Slide 1 -->
+        <div class="carousel-item active" style="background: linear-gradient(135deg, #0a4a75 0%, #1473B1 60%, #00ADEF 100%);">
+            <div class="carousel-caption">
+                <h1 class="text-white mb-3">Khơi dậy <span style="color:#00ADEF;">tiềm năng</span><br/>của bạn</h1>
+                <p class="text-white mb-4">Nền tảng học trực tuyến thông minh — kết nối bạn với tri thức tương lai thông qua sự hỗ trợ của AI 24/7.</p>
+                <div class="d-flex gap-3">
+                    <a href="#course-catalog" class="btn btn-light px-4 py-2 rounded-pill fw-bold shadow-sm text-primary">
+                        <i class="bi bi-rocket-takeoff me-2"></i> Khám phá ngay
+                    </a>
+                    @if (User.Identity?.IsAuthenticated != true)
                     {
-                        <img src="@item.Thumbnail" class="card-img-top h-100 w-100" alt="@item.CourseName" style="object-fit:cover;" />
-                    }
-                    else
-                    {
-                        <div class="text-white text-center d-flex flex-column align-items-center justify-content-center h-100"
-                             style="background:@color;">
-                            <i class="bi @icon mb-2" style="font-size:3.5rem;opacity:.9;"></i>
-                            <span class="fw-semibold small opacity-75">@item.CategoryRef?.CategoryName</span>
-                        </div>
-                    }
-                    <div class="position-absolute top-0 end-0 m-3 d-flex flex-column gap-2 align-items-end">
-                        <span class="badge glass-card py-2 px-3 text-white border-0 shadow-sm" style="background: rgba(15, 23, 42, 0.45);">
-                            <i class="bi bi-tag-fill me-1"></i> @(item.CategoryRef?.CategoryName ?? "Chung")
-                        </span>
-                        @{
-                            var disc = item.CourseDiscounts?.FirstOrDefault(d => d.StartDate <= DateTime.Now && d.EndDate >= DateTime.Now);
-                            if (disc != null)
-                            {
-                                <span class="badge bg-danger shadow-sm py-2 px-3 rounded-pill animate__animated animate__pulse animate__infinite">
-                                    -@disc.DiscountPercent.ToString("0")% OFF
-                                </span>
-                            }
-                        }
-                    </div>
-                </div>
-
-
-                <div class="card-body p-4">
-                    <h5 class="card-title fw-bold mb-2 course-title" style="min-height: 2.8rem;" title="@item.CourseName">@item.CourseName</h5>
-
-                    <!-- Sao đánh giá -->
-                    <div class="d-flex align-items-center mb-3">
-                        @if (item.CourseReviews != null && item.CourseReviews.Any())
-                        {
-                            <div class="text-warning small me-2">
-                                @{
-                                    var avg = item.CourseReviews.Average(r => (double)r.Rating);
-                                    for (int i = 1; i <= 5; i++)
-                                    {
-                                        <i class="bi @(i <= Math.Round(avg) ? "bi-star-fill" : "bi-star")"></i>
-                                    }
-                                }
-                            </div>
-                            <span class="text-muted extra-small">(@item.CourseReviews.Count)</span>
-                        }
-                        else
-                        {
-                            <span class="text-muted small italic">Chưa có đánh giá</span>
-                        }
-                    </div>
-
-                    @{
-                        if (disc != null)
-                        {
-                            var dp = item.Price * (1 - disc.DiscountPercent / 100);
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="text-danger fw-bold fs-4">@dp.ToString("N0") ₫</span>
-                                <span class="text-muted text-decoration-line-through small">@item.Price.ToString("N0") ₫</span>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="text-primary fw-bold fs-4">@item.Price.ToString("N0") ₫</div>
-                        }
-                    }
-                </div>
-                <div class="card-footer bg-white border-0 p-4 pt-0 d-flex gap-2">
-                    <a asp-action="CourseDetails" asp-route-id="@item.CourseID"
-                       class="btn btn-outline-primary flex-grow-1 rounded-pill btn-sm fw-bold">Chi tiết</a>
-                    
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        if (User.IsInRole("Student"))
-                        {
-                            <a asp-controller="Student" asp-action="Checkout" asp-route-courseId="@item.CourseID"
-                               class="btn btn-primary flex-grow-1 rounded-pill btn-sm fw-bold shadow-sm">
-                                Mua ngay
-                            </a>
-                        }
-                    }
-                    else
-                    {
-                        <a asp-controller="Account" asp-action="Login"
-                           class="btn btn-primary flex-grow-1 rounded-pill btn-sm fw-bold shadow-sm">
-                            Mua ngay
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light px-4 py-2 rounded-pill fw-bold">
+                            <i class="bi bi-person-plus me-2"></i> Đăng ký miễn phí
                         </a>
                     }
                 </div>
             </div>
         </div>
-    }
-    @if (!Model.Any())
-    {
-        <div class="col-12 text-center text-muted mt-5 py-5 bg-white rounded-4 shadow-sm border-dashed">
-            <i class="bi bi-search fs-1 mb-3 d-block text-light"></i>
-            <h5>Rất tiếc, chúng tôi không tìm thấy khóa học nào.</h5>
-            <p class="small">Hãy thử sử dụng từ khóa khác hoặc xóa bộ lọc tìm kiếm.</p>
+        <!-- Slide 2 -->
+        <div class="carousel-item" style="background: linear-gradient(135deg, #1a365d 0%, #2563eb 60%, #3b82f6 100%);">
+            <div class="carousel-caption">
+                <h1 class="text-white mb-3">Học mọi lúc,<br/><span style="color:#93c5fd;">mọi nơi</span></h1>
+                <p class="text-white mb-4">Truy cập hàng trăm bài giảng chất lượng, được thiết kế bởi giảng viên hàng đầu. Học theo tiến độ riêng của bạn.</p>
+                <a href="#course-catalog" class="btn btn-warning px-4 py-2 rounded-pill fw-bold shadow-sm">
+                    <i class="bi bi-play-circle-fill me-2"></i> Bắt đầu học
+                </a>
+            </div>
         </div>
-    }
+        <!-- Slide 3 -->
+        <div class="carousel-item" style="background: linear-gradient(135deg, #064e3b 0%, #059669 60%, #10b981 100%);">
+            <div class="carousel-caption">
+                <h1 class="text-white mb-3">AI trợ giảng<br/><span style="color:#6ee7b7;">thông minh</span></h1>
+                <p class="text-white mb-4">SmartTutor tích hợp trợ lý AI giúp bạn giải đáp mọi thắc mắc, gợi ý lộ trình học phù hợp 24/7.</p>
+                <a href="#course-catalog" class="btn btn-light px-4 py-2 rounded-pill fw-bold shadow-sm text-success">
+                    <i class="bi bi-stars me-2"></i> Trải nghiệm AI
+                </a>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroBanner" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroBanner" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
 </div>
 
-<!-- ═══════════════════════ PAGINATION ═══════════════════════ -->
-@if (totalPages > 1)
-{
-    <nav aria-label="Phân trang khóa học" class="d-flex justify-content-center mb-4">
-        <ul class="pagination pagination-md gap-1">
-            <!-- Prev -->
-            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
-                <a class="page-link rounded-pill px-3"
-                   href="@Url.Action("Index", new { page=currentPage-1, categoryId=catId, searchQuery=search })">
-                    <i class="bi bi-chevron-left"></i>
-                </a>
-            </li>
+<!-- ══════════════════════════════════════════════════════════════════════
+     2. STATS BAR (Dữ liệu thật từ database)
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="container">
+    <div class="stats-bar fade-in-up">
+        <div class="stat-item">
+            <div class="stat-number">@statCourses+</div>
+            <div class="stat-label">Khóa học</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-number">@statStudents+</div>
+            <div class="stat-label">Học viên</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-number">@(statSatisfaction)%</div>
+            <div class="stat-label">Học viên hài lòng</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">Hỗ trợ AI</div>
+        </div>
+    </div>
+</div>
 
-            @for (int p = 1; p <= totalPages; p++)
-            {
-                if (p == 1 || p == totalPages || Math.Abs(p - currentPage) <= 2)
-                {
-                    <li class="page-item @(p == currentPage ? "active" : "")">
-                        <a class="page-link rounded-pill px-3"
-                           href="@Url.Action("Index", new { page=p, categoryId=catId, searchQuery=search })">@p</a>
-                    </li>
-                }
-                else if (Math.Abs(p - currentPage) == 3)
-                {
-                    <li class="page-item disabled"><span class="page-link rounded-pill px-3">…</span></li>
-                }
+<!-- ══════════════════════════════════════════════════════════════════════
+     3. CHƯƠNG TRÌNH HỌC (Danh mục khóa học)
+     ══════════════════════════════════════════════════════════════════════ -->
+<section class="section-alt" id="chuong-trinh-hoc">
+    <div class="container">
+        <div class="section-header">
+            <h2><span class="highlight">Chương trình</span> học</h2>
+            <p>Đa dạng lĩnh vực, phù hợp mọi trình độ từ cơ bản đến nâng cao</p>
+        </div>
+        <div class="row g-3 justify-content-center">
+            @{
+                var catIcons = new Dictionary<string, string> {
+                    {"Lập trình", "bi-code-slash"},
+                    {"Khoa học Dữ liệu", "bi-bar-chart-line"},
+                    {"Thiết kế", "bi-palette"},
+                    {"Kinh doanh & Phân tích", "bi-briefcase"}
+                };
+                var catColors = new Dictionary<string, string> {
+                    {"Lập trình", "#1473B1"},
+                    {"Khoa học Dữ liệu", "#06b6d4"},
+                    {"Thiết kế", "#ec4899"},
+                    {"Kinh doanh & Phân tích", "#10b981"}
+                };
             }
+            @foreach (var cat in categoriesList)
+            {
+                var catIcon = catIcons.ContainsKey(cat.CategoryName) ? catIcons[cat.CategoryName] : "bi-journal-code";
+                var catColor = catColors.ContainsKey(cat.CategoryName) ? catColors[cat.CategoryName] : "#64748b";
+                <div class="col-6 col-md-3">
+                    <a asp-action="Index" asp-route-categoryId="@cat.CategoryID" class="text-decoration-none">
+                        <div class="policy-card">
+                            <div class="policy-icon" style="background: @(catColor)15;">
+                                <i class="bi @catIcon" style="color: @catColor;"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1" style="color: var(--text-main);">@cat.CategoryName</h6>
+                            <small class="text-muted">Xem khóa học →</small>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
 
-            <!-- Next -->
-            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
-                <a class="page-link rounded-pill px-3"
-                   href="@Url.Action("Index", new { page=currentPage+1, categoryId=catId, searchQuery=search })">
-                    <i class="bi bi-chevron-right"></i>
-                </a>
-            </li>
-        </ul>
-    </nav>
+<!-- ══════════════════════════════════════════════════════════════════════
+     4. KHÓA HỌC NỔI BẬT (Course Catalog + Search)
+     ══════════════════════════════════════════════════════════════════════ -->
+<section class="section-light" id="course-catalog">
+    <div class="container">
+        <div class="section-header">
+            <h2>
+                @if (!string.IsNullOrEmpty(search))
+                {
+                    <text>Kết quả cho "<span class="highlight">@search</span>"</text>
+                }
+                else
+                {
+                    <span class="highlight">Khóa học</span> <text> nổi bật</text>
+                }
+            </h2>
+            <p>Khám phá các khóa học được thiết kế bởi giảng viên hàng đầu</p>
+        </div>
+
+        <!-- Search Filter Bar (Cole.vn style) -->
+        <form asp-controller="Home" asp-action="Index" method="get">
+            <div class="search-filter-bar d-flex flex-wrap gap-3 align-items-center">
+                <div class="flex-shrink-0" style="min-width:180px;">
+                    <select name="categoryId" class="form-select">
+                        <option value="">Tất cả danh mục</option>
+                        @foreach (var cat in categoriesList)
+                        {
+                            bool sel = catId.HasValue && catId.Value == cat.CategoryID;
+                            <option value="@cat.CategoryID" selected="@(sel ? "selected" : null)">@cat.CategoryName</option>
+                        }
+                    </select>
+                </div>
+                <div class="flex-grow-1">
+                    <input type="text" name="searchQuery" class="form-control"
+                           placeholder="🔍 Tìm kiếm khóa học theo tên..." value="@search" />
+                </div>
+                <button class="btn btn-primary px-4" type="submit">
+                    <i class="bi bi-search me-1"></i> Tìm kiếm
+                </button>
+                @if (!string.IsNullOrEmpty(search) || catId.HasValue)
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary px-3">
+                        <i class="bi bi-x-lg me-1"></i> Xóa lọc
+                    </a>
+                }
+            </div>
+        </form>
+
+        <div class="d-flex justify-content-end mb-3">
+            <span class="badge bg-light text-muted border px-3 py-2 rounded-pill" style="font-size:0.8rem;">
+                <i class="bi bi-grid me-1"></i> Hiển thị @Model.Count() / @totalCount khóa học
+            </span>
+        </div>
+
+        <!-- Course Grid -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 course-card border-0 bg-white">
+                        @{
+                            var icon  = item.Category switch {
+                                "Lập trình"              => "bi-code-slash",
+                                "Khoa học Dữ liệu"       => "bi-bar-chart-line",
+                                "Thiết kế"               => "bi-palette",
+                                "Kinh doanh & Phân tích" => "bi-briefcase",
+                                _                        => "bi-journal-code"
+                            };
+                            var color = item.Category switch {
+                                "Lập trình"              => "linear-gradient(135deg,#1473B1,#00ADEF)",
+                                "Khoa học Dữ liệu"       => "linear-gradient(135deg,#06b6d4,#3b82f6)",
+                                "Thiết kế"               => "linear-gradient(135deg,#ec4899,#f43f5e)",
+                                "Kinh doanh & Phân tích" => "linear-gradient(135deg,#10b981,#059669)",
+                                _                        => "linear-gradient(135deg,#475569,#1e293b)"
+                            };
+                        }
+                        <div class="position-relative overflow-hidden" style="height:200px; border-radius: 16px 16px 0 0;">
+                            @if (!string.IsNullOrEmpty(item.Thumbnail))
+                            {
+                                <img src="@item.Thumbnail" class="card-img-top h-100 w-100" alt="@item.CourseName" style="object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <div class="text-white text-center d-flex flex-column align-items-center justify-content-center h-100"
+                                     style="background:@color;">
+                                    <i class="bi @icon mb-2" style="font-size:3.5rem;opacity:.9;"></i>
+                                    <span class="fw-semibold small opacity-75">@item.CategoryRef?.CategoryName</span>
+                                </div>
+                            }
+                            <div class="position-absolute top-0 end-0 m-3 d-flex flex-column gap-2 align-items-end">
+                                <span class="badge-category">
+                                    <i class="bi bi-tag-fill me-1"></i> @(item.CategoryRef?.CategoryName ?? "Chung")
+                                </span>
+                                @{
+                                    var disc = item.CourseDiscounts?.FirstOrDefault(d => d.StartDate <= DateTime.Now && d.EndDate >= DateTime.Now);
+                                    if (disc != null)
+                                    {
+                                        <span class="badge-discount">
+                                            -@disc.DiscountPercent.ToString("0")% OFF
+                                        </span>
+                                    }
+                                }
+                            </div>
+                        </div>
+
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-2 course-title" style="min-height: 2.8rem;" title="@item.CourseName">@item.CourseName</h5>
+
+                            <div class="d-flex align-items-center mb-3">
+                                @if (item.CourseReviews != null && item.CourseReviews.Any())
+                                {
+                                    <div class="text-warning small me-2">
+                                        @{
+                                            var avg = item.CourseReviews.Average(r => (double)r.Rating);
+                                            for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="bi @(i <= Math.Round(avg) ? "bi-star-fill" : "bi-star")"></i>
+                                            }
+                                        }
+                                    </div>
+                                    <span class="fw-bold small me-1" style="color:#f59e0b;">@avg.ToString("0.0")</span>
+                                    <span class="text-muted" style="font-size:0.8rem;">(@item.CourseReviews.Count đánh giá)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small" style="font-style:italic;">Chưa có đánh giá</span>
+                                }
+                            </div>
+
+                            @{
+                                if (disc != null)
+                                {
+                                    var dp = item.Price * (1 - disc.DiscountPercent / 100);
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-bold fs-5" style="color:#1473B1;">@dp.ToString("N0") ₫</span>
+                                        <span class="text-muted text-decoration-line-through small">@item.Price.ToString("N0") ₫</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="fw-bold fs-5" style="color:#1473B1;">@item.Price.ToString("N0") ₫</div>
+                                }
+                            }
+                        </div>
+                        <div class="card-footer bg-white border-0 p-4 pt-0 d-flex gap-2">
+                            <a asp-action="CourseDetails" asp-route-id="@item.CourseID"
+                               class="btn btn-outline-primary flex-grow-1 rounded-pill btn-sm fw-bold">
+                                <i class="bi bi-eye me-1"></i> Chi tiết
+                            </a>
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                if (User.IsInRole("Student"))
+                                {
+                                    <a asp-controller="Student" asp-action="Checkout" asp-route-courseId="@item.CourseID"
+                                       class="btn btn-primary flex-grow-1 rounded-pill btn-sm fw-bold shadow-sm">
+                                        <i class="bi bi-cart-plus me-1"></i> Mua ngay
+                                    </a>
+                                }
+                            }
+                            else
+                            {
+                                <a asp-controller="Account" asp-action="Login"
+                                   class="btn btn-primary flex-grow-1 rounded-pill btn-sm fw-bold shadow-sm">
+                                    <i class="bi bi-cart-plus me-1"></i> Mua ngay
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (!Model.Any())
+            {
+                <div class="col-12 text-center text-muted mt-5 py-5 bg-white rounded-4 shadow-sm" style="border: 2px dashed #e5e5e5;">
+                    <i class="bi bi-search fs-1 mb-3 d-block" style="color:#cfcfcf;"></i>
+                    <h5>Rất tiếc, chúng tôi không tìm thấy khóa học nào.</h5>
+                    <p class="small">Hãy thử sử dụng từ khóa khác hoặc xóa bộ lọc tìm kiếm.</p>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <nav aria-label="Phân trang" class="d-flex justify-content-center mb-4">
+                <ul class="pagination pagination-md gap-1">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link rounded-3 px-3"
+                           href="@Url.Action("Index", new { page=currentPage-1, categoryId=catId, searchQuery=search })">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    @for (int p = 1; p <= totalPages; p++)
+                    {
+                        if (p == 1 || p == totalPages || Math.Abs(p - currentPage) <= 2)
+                        {
+                            <li class="page-item @(p == currentPage ? "active" : "")">
+                                <a class="page-link rounded-3 px-3"
+                                   href="@Url.Action("Index", new { page=p, categoryId=catId, searchQuery=search })">@p</a>
+                            </li>
+                        }
+                        else if (Math.Abs(p - currentPage) == 3)
+                        {
+                            <li class="page-item disabled"><span class="page-link rounded-3 px-3">…</span></li>
+                        }
+                    }
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link rounded-3 px-3"
+                           href="@Url.Action("Index", new { page=currentPage+1, categoryId=catId, searchQuery=search })">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     5. ĐÁNH GIÁ TỐT CỦA HỌC VIÊN (Testimonials)
+     ══════════════════════════════════════════════════════════════════════ -->
+@if (topReviews.Any())
+{
+    <section class="section-alt" id="danh-gia">
+        <div class="container">
+            <div class="section-header">
+                <h2>Học viên <span class="highlight">nói gì?</span></h2>
+                <p>Những đánh giá chân thực từ học viên đã trải nghiệm khóa học</p>
+            </div>
+            <div class="row g-4">
+                @foreach (var review in topReviews.Take(3))
+                {
+                    <div class="col-md-4">
+                        <div class="testimonial-card">
+                            <div class="review-stars mb-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi @(i <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                }
+                            </div>
+                            <p class="review-text mb-3">"@(review.Comment?.Length > 120 ? review.Comment.Substring(0, 120) + "..." : review.Comment)"</p>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                                     style="width:42px;height:42px;background:var(--primary-light);color:var(--primary);font-weight:700;">
+                                    @(review.Student?.FullName?.Substring(0, 1).ToUpper() ?? "?")
+                                </div>
+                                <div>
+                                    <div class="reviewer-name">@(review.Student?.FullName ?? "Học viên")</div>
+                                    <div class="reviewer-course">@(review.Course?.CourseName ?? "")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
 }
 
-<style>
-    .course-card { transition: transform .25s ease, box-shadow .25s ease; }
-    .course-card:hover { transform: translateY(-6px); box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.15)!important; }
-    .course-title { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-    .page-item.active .page-link { background:#1e3a8a; border-color:#1e3a8a; color:#fff; font-weight:600; }
-    .page-link { color:#1e3a8a; border:1px solid #dee2e6; }
-    .page-link:hover { background:#e8edf8; }
-</style>
+<!-- ══════════════════════════════════════════════════════════════════════
+     6. VỀ CHÚNG TÔI (MindX-inspired storytelling)
+     ══════════════════════════════════════════════════════════════════════ -->
+
+<!-- 6A. Câu chuyện của chúng tôi -->
+<section class="section-light" id="ve-chung-toi">
+    <div class="container">
+        <div class="section-header">
+            <h2>Câu chuyện <span class="highlight">SmartTutor</span></h2>
+            <p>Hành trình từ ý tưởng đến nền tảng học tập thông minh hàng đầu</p>
+        </div>
+
+        <!-- Row 1: Story — Text Left | Visual Right -->
+        <div class="row align-items-center g-5 mb-5">
+            <div class="col-lg-6">
+                <span class="badge rounded-pill px-3 py-2 mb-3" style="background: var(--primary-light); color: var(--primary); font-weight: 600;">
+                    <i class="bi bi-clock-history me-1"></i> Câu chuyện thành lập
+                </span>
+                <h3 class="fw-bold mb-3" style="line-height:1.4;">Xuất phát từ niềm tin: <br/><span style="color: var(--primary);">Mọi người đều xứng đáng được học tập chất lượng</span></h3>
+                <p class="text-muted" style="line-height:1.8; text-align: justify;">
+                    SmartTutor được xây dựng bởi một nhóm sinh viên đam mê công nghệ và giáo dục, với mong muốn tạo ra một nền tảng học trực tuyến 
+                    <strong>thông minh, cá nhân hóa</strong> và dễ tiếp cận cho mọi người. Chúng tôi tin rằng công nghệ AI không chỉ là công cụ hỗ trợ, 
+                    mà còn là người bạn đồng hành giúp mỗi học viên khai phá tiềm năng của chính mình.
+                </p>
+                <p class="text-muted" style="line-height:1.8; text-align: justify;">
+                    Từ những dòng code đầu tiên đến nền tảng hoàn chỉnh với hàng chục khóa học, trợ lý AI 24/7 và cộng đồng học viên đang ngày càng lớn mạnh 
+                    — SmartTutor là minh chứng cho câu nói: <em>"Bắt đầu từ nhỏ, nghĩ lớn, hành động ngay."</em>
+                </p>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="p-4 rounded-4" style="background: linear-gradient(135deg, var(--primary-light) 0%, #f0f9ff 100%);">
+                    <div class="row g-3 text-center">
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                <i class="bi bi-lightbulb-fill d-block mb-2" style="font-size:2rem; color: var(--primary);"></i>
+                                <div class="fw-bold" style="font-size:1.8rem; color: var(--primary);">2024</div>
+                                <small class="text-muted">Năm thành lập</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                <i class="bi bi-people-fill d-block mb-2" style="font-size:2rem; color: var(--primary);"></i>
+                                <div class="fw-bold" style="font-size:1.8rem; color: var(--primary);">@(statStudents)+</div>
+                                <small class="text-muted">Học viên tin tưởng</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                <i class="bi bi-journal-code d-block mb-2" style="font-size:2rem; color: var(--primary);"></i>
+                                <div class="fw-bold" style="font-size:1.8rem; color: var(--primary);">@(statCourses)+</div>
+                                <small class="text-muted">Khóa học chất lượng</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                <i class="bi bi-stars d-block mb-2" style="font-size:2rem; color: var(--primary);"></i>
+                                <div class="fw-bold" style="font-size:1.8rem; color: var(--primary);">@(statSatisfaction)%</div>
+                                <small class="text-muted">Hài lòng</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Sứ mệnh & Tầm nhìn — Visual Left | Text Right -->
+        <div class="row align-items-center g-5 mb-5">
+            <div class="col-lg-6 order-lg-2">
+                <span class="badge rounded-pill px-3 py-2 mb-3" style="background: rgba(16,185,129,0.1); color: #059669; font-weight: 600;">
+                    <i class="bi bi-compass me-1"></i> Sứ mệnh & Tầm nhìn
+                </span>
+                <h3 class="fw-bold mb-3" style="line-height:1.4;">Xây dựng thế hệ <span style="color: var(--primary);">nhân tài công nghệ</span> cho Việt Nam</h3>
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-bullseye me-2" style="color: var(--primary);"></i>Sứ mệnh</h6>
+                    <p class="text-muted ps-4" style="line-height:1.8; text-align: justify;">
+                        Cung cấp nền tảng giáo dục trực tuyến tích hợp AI, giúp mọi người — từ sinh viên, người đi làm đến doanh nghiệp — 
+                        tiếp cận kiến thức công nghệ một cách hiệu quả, linh hoạt và có chi phí hợp lý nhất.
+                    </p>
+                </div>
+                <div>
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-eye me-2" style="color: var(--primary);"></i>Tầm nhìn</h6>
+                    <p class="text-muted ps-4" style="line-height:1.8; text-align: justify;">
+                        Trở thành nền tảng edtech hàng đầu Việt Nam, nơi mỗi học viên đều có thể tự tin bước vào thị trường lao động công nghệ 
+                        với kỹ năng thực chiến, tư duy sáng tạo và khả năng thích nghi với thời đại AI.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-6 order-lg-1 text-center">
+                <div class="p-5 rounded-4" style="background: linear-gradient(135deg, #0a4a75 0%, #1473B1 100%); color: white;">
+                    <i class="bi bi-rocket-takeoff-fill mb-3" style="font-size: 3.5rem; opacity: 0.9;"></i>
+                    <h4 class="fw-bold mb-3">"Học hôm nay,<br/>dẫn đầu ngày mai"</h4>
+                    <p style="opacity: 0.85; font-size: 0.95rem;">
+                        SmartTutor không chỉ dạy kiến thức — chúng tôi xây dựng năng lực, rèn luyện tư duy và tạo cơ hội 
+                        để mỗi học viên viết nên câu chuyện thành công của riêng mình.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6B. Giá trị cốt lõi -->
+<section class="section-alt">
+    <div class="container">
+        <div class="section-header">
+            <h2>Giá trị <span class="highlight">cốt lõi</span></h2>
+            <p>Ba trụ cột định hình cách chúng tôi xây dựng sản phẩm và phục vụ học viên</p>
+        </div>
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="policy-card">
+                    <div class="policy-icon" style="background: rgba(20,115,177,0.1);">
+                        <i class="bi bi-lightning-charge-fill" style="color: var(--primary);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Bền bỉ</h5>
+                    <p class="text-muted small mb-0">
+                        Kiên trì theo đuổi mục tiêu dù gặp khó khăn. Mỗi dòng code, mỗi bài giảng đều là kết quả của sự cống hiến không ngừng nghỉ.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="policy-card">
+                    <div class="policy-icon" style="background: rgba(16,185,129,0.1);">
+                        <i class="bi bi-heart-fill" style="color: #059669;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Chính trực</h5>
+                    <p class="text-muted small mb-0">
+                        Cam kết minh bạch trong mọi hoạt động — từ chất lượng nội dung, chính sách giá, đến cách đối xử với học viên và giảng viên.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="policy-card">
+                    <div class="policy-icon" style="background: rgba(245,158,11,0.1);">
+                        <i class="bi bi-gear-wide-connected" style="color: #f59e0b;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Đổi mới</h5>
+                    <p class="text-muted small mb-0">
+                        Không ngừng ứng dụng AI và công nghệ mới nhất để cải tiến trải nghiệm học tập. Sáng tạo là DNA của SmartTutor.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6C. Chính sách khóa học -->
+<section class="section-light">
+    <div class="container">
+        <div class="section-header">
+            <h2>Chính sách <span class="highlight">khóa học</span></h2>
+            <p>Cam kết mang đến trải nghiệm học tập tốt nhất cho học viên</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="policy-card">
+                    <div class="policy-icon"><i class="bi bi-robot"></i></div>
+                    <h6 class="fw-bold mb-2">AI Trợ giảng 24/7</h6>
+                    <p class="text-muted small mb-0">Trợ lý AI thông minh giải đáp mọi thắc mắc, gợi ý lộ trình học phù hợp với bạn.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="policy-card">
+                    <div class="policy-icon"><i class="bi bi-award"></i></div>
+                    <h6 class="fw-bold mb-2">Chứng chỉ hoàn thành</h6>
+                    <p class="text-muted small mb-0">Hoàn thành khóa học với bài kiểm tra đạt yêu cầu để nhận chứng chỉ có giá trị.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="policy-card">
+                    <div class="policy-icon"><i class="bi bi-arrow-repeat"></i></div>
+                    <h6 class="fw-bold mb-2">Học lại không giới hạn</h6>
+                    <p class="text-muted small mb-0">Truy cập khóa học trọn đời, học lại bất cứ khi nào bạn cần ôn lại kiến thức.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="policy-card">
+                    <div class="policy-icon"><i class="bi bi-shield-check"></i></div>
+                    <h6 class="fw-bold mb-2">Cam kết chất lượng</h6>
+                    <p class="text-muted small mb-0">Hoàn tiền trong 7 ngày nếu khóa học không đáp ứng kỳ vọng của bạn.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     7. ĐỐI TÁC / DOANH NGHIỆP HỢP TÁC
+     ══════════════════════════════════════════════════════════════════════ -->
+<section class="section-alt" id="doi-tac">
+    <div class="container">
+        <div class="section-header">
+            <h2>Đối tác <span class="highlight">doanh nghiệp</span></h2>
+            <p>Chúng tôi tự hào hợp tác cùng các doanh nghiệp hàng đầu</p>
+        </div>
+        <div class="row g-3 justify-content-center align-items-center">
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/haui.png" alt="ĐH Công nghiệp Hà Nội" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/cole_5.png" alt="FPT" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/cole_4.png" alt="Viettel" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/cole_3.png" alt="VCCorp" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/cole_9.png" alt="AWS" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/cole_1.png" alt="ĐH Bách Khoa" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/cole_2.png" alt="ĐH Ngoại Thương" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/cole_6.png" alt="PTIT" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/cole_7.png" alt="AdClipse" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="partner-logo-item">
+                    <img src="/images/partners/cole_8.png" alt="PJC Bridge" style="max-height: 70px; max-width: 100%; object-fit: contain;" />
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <p class="text-muted small">Và nhiều doanh nghiệp, trường đại học khác đang tin tưởng giải pháp đào tạo của SmartTutor</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     8. CTA SECTION
+     ══════════════════════════════════════════════════════════════════════ -->
+<section class="py-5" style="background: var(--primary-gradient);">
+    <div class="container text-center text-white">
+        <h2 class="fw-bold mb-3" style="font-size:2rem;">Bắt đầu hành trình học tập ngay hôm nay!</h2>
+        <p class="mb-4 mx-auto" style="max-width:600px;opacity:0.9;">Hàng ngàn học viên đã thay đổi sự nghiệp nhờ SmartTutor. Bạn sẽ là người tiếp theo?</p>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-5 rounded-pill fw-bold shadow-sm" style="color:var(--primary);">
+                <i class="bi bi-person-plus me-2"></i> Đăng ký miễn phí
+            </a>
+        }
+        else
+        {
+            <a href="#course-catalog" class="btn btn-light btn-lg px-5 rounded-pill fw-bold shadow-sm" style="color:var(--primary);">
+                <i class="bi bi-rocket-takeoff me-2"></i> Khám phá khóa học
+            </a>
+        }
+    </div>
+</section>

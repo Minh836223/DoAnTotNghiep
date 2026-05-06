@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SmartTutor.Models;
 
 namespace SmartTutor.Data
@@ -36,51 +36,48 @@ namespace SmartTutor.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // User Email unique constraint
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
 
-            // CategoryName unique constraint
             modelBuilder.Entity<Category>()
                 .HasIndex(c => c.CategoryName)
                 .IsUnique();
 
-            // Instructor-User One-to-One
+            modelBuilder.Entity<Course>()
+                .HasIndex(c => c.CourseCode)
+                .IsUnique()
+                .HasFilter("[CourseCode] IS NOT NULL");
+
             modelBuilder.Entity<Instructor>()
                 .HasOne(i => i.User)
                 .WithOne(u => u.InstructorProfile)
                 .HasForeignKey<Instructor>(i => i.UserID);
 
-            // Enrollment Order One-to-Many
             modelBuilder.Entity<Enrollment>()
                 .HasOne(e => e.Order)
                 .WithMany(o => o.Enrollments)
                 .HasForeignKey(e => e.OrderID)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Payments CreatedBy (Admin) One-to-Many
             modelBuilder.Entity<Payment>()
                 .HasOne(p => p.AdminCreator)
                 .WithMany()
                 .HasForeignKey(p => p.CreatedBy)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Restrict delete on Order -> User
             modelBuilder.Entity<Order>()
                 .HasOne(o => o.Student)
                 .WithMany(u => u.Orders)
                 .HasForeignKey(o => o.StudentID)
                 .OnDelete(DeleteBehavior.Restrict);
                 
-            // Restrict delete on Order -> Course
             modelBuilder.Entity<Order>()
                 .HasOne(o => o.Course)
                 .WithMany(c => c.Orders)
                 .HasForeignKey(o => o.CourseID)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // SQL Server Decimal Precision configurations
             modelBuilder.Entity<Course>().Property(c => c.Price).HasColumnType("decimal(18,2)");
             modelBuilder.Entity<CourseAssignment>().Property(ca => ca.CommissionRate).HasColumnType("decimal(5,2)");
             modelBuilder.Entity<CourseDiscount>().Property(cd => cd.DiscountPercent).HasColumnType("decimal(5,2)");

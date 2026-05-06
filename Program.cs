@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SmartTutor.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using SmartTutor.Services;
@@ -6,13 +6,19 @@ using SmartTutor.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// Set culture to vi-VN for correct currency formatting
-var cultureInfo = new System.Globalization.CultureInfo("vi-VN");
-System.Globalization.CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
-System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
+var viCulture = new System.Globalization.CultureInfo("vi-VN");
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = viCulture;
+System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = viCulture;
+
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(
+        culture: System.Globalization.CultureInfo.InvariantCulture,   // for model binding (parsing)
+        uiCulture: viCulture                                          // for display formatting
+    );
+});
 
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient<GeminiService>();
@@ -34,7 +40,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 var app = builder.Build();
 
-// Seed database
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -50,7 +55,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -58,6 +62,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization(); // DÃ¹ng InvariantCulture cho model binding, vi-VN cho hiá»ƒn thá»‹
 app.UseStaticFiles();
 
 app.UseRouting();

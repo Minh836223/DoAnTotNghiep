@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +39,7 @@ namespace SmartTutor.Controllers
                 {
                     if (user.IsLocked)
                     {
-                        ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Quản trị viên.");
+                        ModelState.AddModelError(string.Empty, "TÃ i khoáº£n cá»§a báº¡n Ä‘Ã£ bá»‹ khÃ³a. Vui lÃ²ng liÃªn há»‡ Quáº£n trá»‹ viÃªn.");
                         return View(model);
                     }
 
@@ -62,7 +62,6 @@ namespace SmartTutor.Controllers
 
                     await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity), authProperties);
 
-                    // 1. Luôn ưu tiên đưa Admin/Giảng viên về đúng Dashboard quản trị
                     if (user.Role == UserRole.Admin)
                     {
                         return RedirectToAction("Index", "Dashboard", new { area = "" });
@@ -72,7 +71,6 @@ namespace SmartTutor.Controllers
                         return RedirectToAction("Index", "Instructor", new { area = "" });
                     }
 
-                    // 2. Chỉ dành cho Học viên mới xem xét returnUrl
                     if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                     {
                         return LocalRedirect(returnUrl);
@@ -80,7 +78,7 @@ namespace SmartTutor.Controllers
 
                     return RedirectToAction("Index", "Home");
                 }
-                ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không đúng.");
+                ModelState.AddModelError(string.Empty, "Email hoáº·c máº­t kháº©u khÃ´ng Ä‘Ãºng.");
             }
             return View(model);
         }
@@ -98,7 +96,7 @@ namespace SmartTutor.Controllers
             {
                 if (await _context.Users.AnyAsync(u => u.Email == model.Email))
                 {
-                    ModelState.AddModelError("Email", "Email đã được sử dụng.");
+                    ModelState.AddModelError("Email", "Email Ä‘Ã£ Ä‘Æ°á»£c sá»­ dá»¥ng.");
                     return View(model);
                 }
 
@@ -117,7 +115,6 @@ namespace SmartTutor.Controllers
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
 
-                // Đăng nhập tự động sau khi đăng ký
                 var claims = new List<Claim>
                 {
                     new Claim(ClaimTypes.Name, user.Email),
@@ -130,7 +127,6 @@ namespace SmartTutor.Controllers
                 var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
 
-                // Điều hướng dựa trên Role
                 if (user.Role == UserRole.Admin)
                     return RedirectToAction("Index", "Dashboard");
                 if (user.Role == UserRole.Instructor)
@@ -154,11 +150,9 @@ namespace SmartTutor.Controllers
             return View();
         }
 
-        // GET: /Account/ForgotPassword
         [HttpGet]
         public IActionResult ForgotPassword() => View();
 
-        // POST: /Account/ForgotPassword
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ForgotPassword(string email)
@@ -166,7 +160,7 @@ namespace SmartTutor.Controllers
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user == null)
             {
-                ViewBag.Message = "Nếu email tồn tại trong hệ thống, chúng tôi đã gửi link đặt lại mật khẩu cho bạn.";
+                ViewBag.Message = "Náº¿u email tá»“n táº¡i trong há»‡ thá»‘ng, chÃºng tÃ´i Ä‘Ã£ gá»­i link Ä‘áº·t láº¡i máº­t kháº©u cho báº¡n.";
                 return View();
             }
 
@@ -176,41 +170,38 @@ namespace SmartTutor.Controllers
 
             var resetLink = Url.Action("ResetPassword", "Account", new { token = user.PasswordResetToken }, Request.Scheme);
 
-            // Gửi email thật
             string emailBody = $@"
                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e1e4e8; border-radius: 8px;'>
-                    <h2 style='color: #6366f1; text-align: center;'>Đặt lại mật khẩu SmartTutor</h2>
-                    <p>Chào bạn <strong>{user.FullName}</strong>,</p>
-                    <p>Chúng tôi đã nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Vui lòng nhấn vào nút bên dưới để tiến hành thiết lập mật khẩu mới:</p>
+                    <h2 style='color: #6366f1; text-align: center;'>Äáº·t láº¡i máº­t kháº©u SmartTutor</h2>
+                    <p>ChÃ o báº¡n <strong>{user.FullName}</strong>,</p>
+                    <p>ChÃºng tÃ´i Ä‘Ã£ nháº­n Ä‘Æ°á»£c yÃªu cáº§u Ä‘áº·t láº¡i máº­t kháº©u cho tÃ i khoáº£n cá»§a báº¡n. Vui lÃ²ng nháº¥n vÃ o nÃºt bÃªn dÆ°á»›i Ä‘á»ƒ tiáº¿n hÃ nh thiáº¿t láº­p máº­t kháº©u má»›i:</p>
                     <div style='text-align: center; margin: 30px 0;'>
-                        <a href='{resetLink}' style='background-color: #6366f1; color: white; padding: 12px 25px; text-decoration: none; border-radius: 50px; font-weight: bold;'>Đặt lại mật khẩu</a>
+                        <a href='{resetLink}' style='background-color: #6366f1; color: white; padding: 12px 25px; text-decoration: none; border-radius: 50px; font-weight: bold;'>Äáº·t láº¡i máº­t kháº©u</a>
                     </div>
-                    <p style='color: #6c757d; font-size: 0.9rem;'>Link này sẽ hết hạn trong vòng 30 phút. Nếu bạn không yêu cầu thay đổi này, hãy bỏ qua email này.</p>
+                    <p style='color: #6c757d; font-size: 0.9rem;'>Link nÃ y sáº½ háº¿t háº¡n trong vÃ²ng 30 phÃºt. Náº¿u báº¡n khÃ´ng yÃªu cáº§u thay Ä‘á»•i nÃ y, hÃ£y bá» qua email nÃ y.</p>
                     <hr style='border: none; border-top: 1px solid #eee; margin: 20px 0;' />
-                    <p style='font-size: 0.8rem; color: #999; text-align: center;'>SmartTutor AI - Hệ thống học tập trực tuyến thông minh</p>
+                    <p style='font-size: 0.8rem; color: #999; text-align: center;'>SmartTutor AI - Há»‡ thá»‘ng há»c táº­p trá»±c tuyáº¿n thÃ´ng minh</p>
                 </div>";
 
-            await _emailService.SendEmailAsync(email, "Đặt lại mật khẩu SmartTutor", emailBody);
+            await _emailService.SendEmailAsync(email, "Äáº·t láº¡i máº­t kháº©u SmartTutor", emailBody);
 
-            ViewBag.Message = "Chúng tôi đã gửi hướng dẫn đặt lại mật khẩu vào email của bạn. Vui lòng kiểm tra hộp thư (và cả thư rác).";
+            ViewBag.Message = "ChÃºng tÃ´i Ä‘Ã£ gá»­i hÆ°á»›ng dáº«n Ä‘áº·t láº¡i máº­t kháº©u vÃ o email cá»§a báº¡n. Vui lÃ²ng kiá»ƒm tra há»™p thÆ° (vÃ  cáº£ thÆ° rÃ¡c).";
             return View();
         }
 
-        // GET: /Account/ResetPassword
         [HttpGet]
         public async Task<IActionResult> ResetPassword(string token)
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.PasswordResetToken == token && u.PasswordResetTokenExpiry > DateTime.Now);
             if (user == null)
             {
-                ViewBag.Error = "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.";
+                ViewBag.Error = "Link Ä‘áº·t láº¡i máº­t kháº©u khÃ´ng há»£p lá»‡ hoáº·c Ä‘Ã£ háº¿t háº¡n.";
                 return View();
             }
             ViewBag.Token = token;
             return View();
         }
 
-        // POST: /Account/ResetPassword
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResetPassword(string token, string newPassword, string confirmPassword)
@@ -218,14 +209,14 @@ namespace SmartTutor.Controllers
             if (newPassword != confirmPassword)
             {
                 ViewBag.Token = token;
-                ViewBag.Error = "Mật khẩu xác nhận không khớp.";
+                ViewBag.Error = "Máº­t kháº©u xÃ¡c nháº­n khÃ´ng khá»›p.";
                 return View();
             }
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.PasswordResetToken == token && u.PasswordResetTokenExpiry > DateTime.Now);
             if (user == null)
             {
-                ViewBag.Error = "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.";
+                ViewBag.Error = "Link Ä‘áº·t láº¡i máº­t kháº©u khÃ´ng há»£p lá»‡ hoáº·c Ä‘Ã£ háº¿t háº¡n.";
                 return View();
             }
 
@@ -234,7 +225,7 @@ namespace SmartTutor.Controllers
             user.PasswordResetTokenExpiry = null;
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMsg"] = "Đặt lại mật khẩu thành công! Vui lòng đăng nhập.";
+            TempData["SuccessMsg"] = "Äáº·t láº¡i máº­t kháº©u thÃ nh cÃ´ng! Vui lÃ²ng Ä‘Äƒng nháº­p.";
             return RedirectToAction(nameof(Login));
         }
     }

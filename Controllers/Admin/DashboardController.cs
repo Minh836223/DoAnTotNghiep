@@ -1,9 +1,11 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartTutor.Data;
+using SmartTutor.Models;
 using System.Linq;
 using System.Threading.Tasks;
+using ClosedXML.Excel;
 
 namespace SmartTutor.Controllers.Admin
 {
@@ -17,7 +19,6 @@ namespace SmartTutor.Controllers.Admin
             _context = context;
         }
 
-        // GET: Dashboard/Index (A10 & A11)
         public async Task<IActionResult> Index()
         {
             var totalRevenue = await _context.Orders
@@ -30,7 +31,6 @@ namespace SmartTutor.Controllers.Admin
                 .Where(o => o.PaymentStatus != Models.PaymentStatus.Completed)
                 .ToListAsync();
 
-            // 1. Monthly Revenue
             var currentYear = System.DateTime.Now.Year;
              var monthlyRevenue = await _context.Orders
                 .Where(o => o.PaymentStatus == Models.PaymentStatus.Completed && o.OrderDate.Year == currentYear)
@@ -44,39 +44,58 @@ namespace SmartTutor.Controllers.Admin
                 revenueData[i] = monthlyRevenue.ContainsKey(i) ? monthlyRevenue[i] : 0;
             }
 
-            // 2. Course Sales
-            var courseSales = await _context.Orders
-                .Where(o => o.PaymentStatus == Models.PaymentStatus.Completed)
+            var courseSalesRaw = await _context.Orders
+                .Where(o => o.PaymentStatus == PaymentStatus.Completed)
                 .GroupBy(o => o.CourseID)
-                .Select(g => new { CourseID = g.Key, SalesCount = g.Count() })
+                .Select(g => new { CourseID = g.Key, SalesCount = g.Count(), LastPurchase = g.Max(o => o.OrderDate) })
                 .ToListAsync();
 
-            var courseIds = courseSales.Select(cs => cs.CourseID).ToList();
+            var courseIds = courseSalesRaw.Select(cs => cs.CourseID).ToList();
             var courses = await _context.Courses.Where(c => courseIds.Contains(c.CourseID)).ToListAsync();
 
-            var courseSalesFull = courseSales.Select(cs => new 
+            var courseSalesFull = courseSalesRaw.Select(cs => new 
             {
-                CourseName = courses.FirstOrDefault(c => c.CourseID == cs.CourseID)?.CourseName ?? "Khóa học bị xóa",
-                SalesCount = cs.SalesCount
+                CourseName = courses.FirstOrDefault(c => c.CourseID == cs.CourseID)?.CourseName ?? "KhÃ³a há»c bá»‹ xÃ³a",
+                SalesCount = cs.SalesCount,
+                LastPurchase = cs.LastPurchase
             }).ToList();
 
             ViewBag.TotalRevenue = totalRevenue;
             ViewBag.MonthlyRevenue = revenueData;
-            ViewBag.TopSellingCourses = courseSalesFull.OrderByDescending(c => c.SalesCount).Take(5).ToList();
-            ViewBag.WorstSellingCourses = courseSalesFull.OrderBy(c => c.SalesCount).Take(5).ToList();
+            var topSelling = courseSalesFull.OrderByDescending(c => c.SalesCount).Take(5).ToList();
+            var topSellingNames = topSelling.Select(c => c.CourseName).ToHashSet();
+            ViewBag.TopSellingCourses = topSelling;
+            ViewBag.WorstSellingCourses = courseSalesFull
+                .Where(c => !topSellingNames.Contains(c.CourseName))
+                .OrderBy(c => c.SalesCount)
+                .Take(5).ToList();
 
-            // 3. Detailed Instructor Revenue (By Month & Instructor)
+            var allCompletedOrders = await _context.Orders
+                .Include(o => o.Course)
+                    .ThenInclude(c => c.CourseAssignments)
+                .Where(o => o.PaymentStatus == PaymentStatus.Completed)
+                .ToListAsync();
+
+            var totalInstructorPayment = allCompletedOrders
+                .SelectMany(o => o.Course.CourseAssignments
+                    .Where(ca => ca.Status == AssignmentStatus.Accepted)
+                    .Select(ca => o.TotalPrice * (ca.CommissionRate / 100m)))
+                .Sum();
+
+            ViewBag.TotalInstructorPayment = totalInstructorPayment;
+            ViewBag.NetProfit = totalRevenue - totalInstructorPayment;
+
             var instructorRevenueDetails = await _context.Orders
                 .Include(o => o.Course)
                     .ThenInclude(c => c.CourseAssignments)
                         .ThenInclude(ca => ca.Instructor)
                             .ThenInclude(i => i.User)
-                .Where(o => o.PaymentStatus == Models.PaymentStatus.Completed && o.OrderDate.Year == currentYear)
+                .Where(o => o.PaymentStatus == PaymentStatus.Completed)
                 .ToListAsync();
 
             var instructorMonthlyData = instructorRevenueDetails
                 .SelectMany(o => o.Course.CourseAssignments
-                    .Where(ca => ca.Status == Models.AssignmentStatus.Accepted)
+                    .Where(ca => ca.Status == AssignmentStatus.Accepted)
                     .Select(ca => new 
                     {
                         Month = o.OrderDate.Month,
@@ -98,10 +117,9 @@ namespace SmartTutor.Controllers.Admin
 
             ViewBag.InstructorMonthlyData = instructorMonthlyData;
 
-            // --- BỔ SUNG CÁC THỐNG KÊ CÒN THIẾU CHO DASHBOARD ---
             ViewBag.TotalUsers = await _context.Users.CountAsync();
             ViewBag.TotalCourses = await _context.Courses.CountAsync(c => c.IsActive);
-            ViewBag.TotalEnrollments = await _context.Enrollments.CountAsync(e => e.Status == Models.EnrollmentStatus.Active);
+            ViewBag.TotalEnrollments = await _context.Enrollments.CountAsync(e => e.Status == EnrollmentStatus.Active);
             
             ViewBag.RecentEnrollments = await _context.Enrollments
                 .Include(e => e.Student)
@@ -111,32 +129,109 @@ namespace SmartTutor.Controllers.Admin
                 .ToListAsync();
 
             ViewBag.Instructors = await _context.Users
-                .Where(u => u.Role == Models.UserRole.Instructor)
+                .Where(u => u.Role == UserRole.Instructor)
                 .OrderByDescending(u => u.UserID)
                 .Take(5)
                 .ToListAsync();
 
             return View();
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetRevenueData(DateTime? startDate, DateTime? endDate)
+        {
+            var start = startDate ?? new DateTime(DateTime.Now.Year, 1, 1);
+            var end = endDate ?? DateTime.Now;
+
+            var dailyRevenue = await _context.Orders
+                .Where(o => o.PaymentStatus == PaymentStatus.Completed
+                    && o.OrderDate >= start && o.OrderDate <= end)
+                .GroupBy(o => o.OrderDate.Date)
+                .Select(g => new { Date = g.Key, Revenue = g.Sum(o => o.TotalPrice) })
+                .OrderBy(x => x.Date)
+                .ToListAsync();
+
+            return Json(dailyRevenue.Select(d => new { date = d.Date.ToString("dd/MM/yyyy"), revenue = d.Revenue }));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportInstructorRevenueExcel()
+        {
+            var orders = await _context.Orders
+                .Include(o => o.Course)
+                    .ThenInclude(c => c.CourseAssignments)
+                        .ThenInclude(ca => ca.Instructor)
+                            .ThenInclude(i => i.User)
+                .Where(o => o.PaymentStatus == PaymentStatus.Completed)
+                .ToListAsync();
+
+            var data = orders
+                .SelectMany(o => o.Course.CourseAssignments
+                    .Where(ca => ca.Status == AssignmentStatus.Accepted)
+                    .Select(ca => new
+                    {
+                        Month = o.OrderDate.Month,
+                        Year = o.OrderDate.Year,
+                        InstructorName = ca.Instructor.User.FullName,
+                        CommissionRate = ca.CommissionRate,
+                        Amount = o.TotalPrice * (ca.CommissionRate / 100m)
+                    }))
+                .GroupBy(x => new { x.Month, x.Year, x.InstructorName, x.CommissionRate })
+                .Select(g => new
+                {
+                    g.Key.Year,
+                    g.Key.Month,
+                    g.Key.InstructorName,
+                    g.Key.CommissionRate,
+                    Total = g.Sum(x => x.Amount)
+                })
+                .OrderByDescending(x => x.Year).ThenByDescending(x => x.Month).ThenBy(x => x.InstructorName)
+                .ToList();
+
+            using var workbook = new XLWorkbook();
+            var ws = workbook.Worksheets.Add("Thu nháº­p giáº£ng viÃªn");
+
+            ws.Cell(1, 1).Value = "ThÃ¡ng";
+            ws.Cell(1, 2).Value = "NÄƒm";
+            ws.Cell(1, 3).Value = "TÃªn giáº£ng viÃªn";
+            ws.Cell(1, 4).Value = "% Hoa há»“ng";
+            ws.Cell(1, 5).Value = "Sá»‘ tiá»n (VNÄ)";
+            ws.Range("A1:E1").Style.Font.Bold = true;
+            ws.Range("A1:E1").Style.Fill.BackgroundColor = XLColor.LightBlue;
+
+            for (int i = 0; i < data.Count; i++)
+            {
+                ws.Cell(i + 2, 1).Value = data[i].Month;
+                ws.Cell(i + 2, 2).Value = data[i].Year;
+                ws.Cell(i + 2, 3).Value = data[i].InstructorName;
+                ws.Cell(i + 2, 4).Value = data[i].CommissionRate;
+                ws.Cell(i + 2, 5).Value = data[i].Total;
+                ws.Cell(i + 2, 5).Style.NumberFormat.Format = "#,##0";
+            }
+
+            ws.Columns().AdjustToContents();
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            stream.Position = 0;
+            return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"ThunhapGiangvien_{DateTime.Now:yyyyMMdd}.xlsx");
+        }
  
-        // GET: Dashboard/InstructorPayments (A12)
         public async Task<IActionResult> InstructorPayments()
         {
-            // Simple mockup for Instructor Payments calculation based on completed orders
-            // Formula: SUM(Order.TotalPrice * CourseAssignments.CommissionRate / 100)
             
             var completedOrders = await _context.Orders
                 .Include(o => o.Course)
                 .ThenInclude(c => c.CourseAssignments)
                 .ThenInclude(ca => ca.Instructor)
                 .ThenInclude(i => i.User)
-                .Where(o => o.PaymentStatus == Models.PaymentStatus.Completed)
+                .Where(o => o.PaymentStatus == PaymentStatus.Completed)
                 .ToListAsync();
 
-            // Calculate per instructor - only for ACCEPTED assignments
             var instructorEarnings = completedOrders
                 .SelectMany(o => o.Course.CourseAssignments
-                    .Where(ca => ca.Status == Models.AssignmentStatus.Accepted)
+                    .Where(ca => ca.Status == AssignmentStatus.Accepted)
                     .Select(ca => new 
                     { 
                         InstructorName = ca.Instructor.User.FullName,
@@ -155,7 +250,6 @@ namespace SmartTutor.Controllers.Admin
             return View();
         }
 
-        // GET: Dashboard/ManageReviews
         public async Task<IActionResult> ManageReviews()
         {
             var reviews = await _context.CourseReviews
@@ -176,11 +270,10 @@ namespace SmartTutor.Controllers.Admin
             _context.Update(review);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = $"Đánh giá #{id} đã được {(review.IsVisible ? "HIỆN" : "ẨN")}!";
+            TempData["Success"] = $"ÄÃ¡nh giÃ¡ #{id} Ä‘Ã£ Ä‘Æ°á»£c {(review.IsVisible ? "HIá»†N" : "áº¨N")}!";
             return RedirectToAction(nameof(ManageReviews));
         }
 
-        // POST: Dashboard/DeleteReview/5
         [HttpPost]
         public async Task<IActionResult> DeleteReview(int id)
         {
@@ -190,7 +283,7 @@ namespace SmartTutor.Controllers.Admin
             _context.CourseReviews.Remove(review);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = $"Đánh giá #{id} đã được XÓA vĩnh viễn khỏi hệ thống.";
+            TempData["Success"] = $"ÄÃ¡nh giÃ¡ #{id} Ä‘Ã£ Ä‘Æ°á»£c XÃ“A vÄ©nh viá»…n khá»i há»‡ thá»‘ng.";
             return RedirectToAction(nameof(ManageReviews));
         }
     }

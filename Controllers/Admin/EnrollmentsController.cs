@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartTutor.Data;
@@ -19,7 +19,6 @@ namespace SmartTutor.Controllers.Admin
             _context = context;
         }
 
-        // GET: Enrollments (A13)
         public async Task<IActionResult> Index(string searchString)
         {
             var query = _context.Enrollments
@@ -36,7 +35,6 @@ namespace SmartTutor.Controllers.Admin
             return View(enrollments);
         }
 
-        // POST: Enrollments/Suspend
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Suspend(int enrollmentId, string reason)
@@ -52,7 +50,6 @@ namespace SmartTutor.Controllers.Admin
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: Enrollments/Resume
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Resume(int enrollmentId)

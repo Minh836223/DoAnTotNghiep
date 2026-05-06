@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartTutor.Data;
@@ -19,7 +19,6 @@ namespace SmartTutor.Controllers.Admin
             _context = context;
         }
 
-        // GET: /Orders/Index — Danh sách đơn hàng
         public async Task<IActionResult> Index()
         {
             var orders = await _context.Orders
@@ -33,7 +32,6 @@ namespace SmartTutor.Controllers.Admin
             return View(orders);
         }
 
-        // POST: /Orders/Approve — Admin duyệt đơn hàng
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Approve(int orderId)
@@ -44,7 +42,6 @@ namespace SmartTutor.Controllers.Admin
             order.PaymentStatus = PaymentStatus.Completed;
             order.PaidAmount = order.TotalPrice;
 
-            // Kiểm tra nếu chưa có Enrollment thì tạo mới
             var existingEnrollment = await _context.Enrollments
                 .FirstOrDefaultAsync(e => e.StudentID == order.StudentID && e.CourseID == order.CourseID);
 
@@ -65,11 +62,10 @@ namespace SmartTutor.Controllers.Admin
             }
 
             await _context.SaveChangesAsync();
-            TempData["Success"] = $"✅ Đã duyệt đơn hàng #{orderId}. Học viên đã được kích hoạt quyền học!";
+            TempData["Success"] = $"âœ… ÄÃ£ duyá»‡t Ä‘Æ¡n hÃ ng #{orderId}. Há»c viÃªn Ä‘Ã£ Ä‘Æ°á»£c kÃ­ch hoáº¡t quyá»n há»c!";
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: /Orders/Reject — Admin từ chối đơn hàng
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reject(int orderId)
@@ -77,15 +73,13 @@ namespace SmartTutor.Controllers.Admin
             var order = await _context.Orders.FindAsync(orderId);
             if (order == null) return NotFound();
 
-            // Cập nhật trạng thái thành 'Rejected' thay vì 'Pending' để giữ lại lịch sử
             order.PaymentStatus = PaymentStatus.Rejected;
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = $"❌ Đã từ chối đơn hàng #{orderId}. Trạng thái đã được đặt lại.";
+            TempData["Success"] = $"âŒ ÄÃ£ tá»« chá»‘i Ä‘Æ¡n hÃ ng #{orderId}. Tráº¡ng thÃ¡i Ä‘Ã£ Ä‘Æ°á»£c Ä‘áº·t láº¡i.";
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: /Orders/RecordPayment
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RecordPayment(int orderId, decimal amountPaid)
@@ -105,7 +99,6 @@ namespace SmartTutor.Controllers.Admin
                     order.PaymentStatus = PaymentStatus.Partial;
                 }
 
-                // Create Enrollment ONLY if payment is fully completed
                 if (order.PaymentStatus == PaymentStatus.Completed)
                 {
                     var existingEnrollment = await _context.Enrollments
@@ -123,7 +116,6 @@ namespace SmartTutor.Controllers.Admin
                     }
                 }
 
-                // Record payment history
                 var adminUserIdStr = User.Claims.FirstOrDefault(c => c.Type == "UserId")?.Value;
                 int adminId = int.Parse(adminUserIdStr ?? "0");
 
@@ -138,13 +130,12 @@ namespace SmartTutor.Controllers.Admin
                 });
 
                 await _context.SaveChangesAsync();
-                TempData["Success"] = $"💰 Đã ghi nhận thanh toán {amountPaid:N0} VNĐ cho đơn hàng #{orderId}.";
+                TempData["Success"] = $"ðŸ’° ÄÃ£ ghi nháº­n thanh toÃ¡n {amountPaid:N0} VNÄ cho Ä‘Æ¡n hÃ ng #{orderId}.";
             }
 
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: /Orders/Invoice/5 — Hiển thị mẫu hóa đơn để in
         public async Task<IActionResult> Invoice(int id)
         {
             var order = await _context.Orders
@@ -156,7 +147,6 @@ namespace SmartTutor.Controllers.Admin
 
             if (order == null) return NotFound();
 
-            // Nếu chưa có số hóa đơn, tự động sinh mã
             if (string.IsNullOrEmpty(order.InvoiceNumber))
             {
                 order.InvoiceNumber = $"ST-{order.OrderDate:yyyyMMdd}-{order.OrderID:D4}";
@@ -164,10 +154,9 @@ namespace SmartTutor.Controllers.Admin
                 await _context.SaveChangesAsync();
             }
 
-            // Lấy thông tin công ty từ cấu hình hệ thống
             var settings = await _context.SystemSettings.ToDictionaryAsync(s => s.Key, s => s.Value);
             ViewBag.CompanyName = settings.GetValueOrDefault("CompanyName", "SmartTutor Education Center");
-            ViewBag.CompanyAddress = settings.GetValueOrDefault("CompanyAddress", "123 Đường ABC, Hà Nội");
+            ViewBag.CompanyAddress = settings.GetValueOrDefault("CompanyAddress", "123 ÄÆ°á»ng ABC, HÃ  Ná»™i");
             ViewBag.CompanyPhone = settings.GetValueOrDefault("CompanyPhone", "0912.345.678");
 
             return View(order);

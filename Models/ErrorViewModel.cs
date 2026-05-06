@@ -1,4 +1,4 @@
-namespace SmartTutor.Models;
+﻿namespace SmartTutor.Models;
 
 public class ErrorViewModel
 {

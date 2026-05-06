@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -8,15 +8,15 @@ namespace SmartTutor.Models
     public enum UserRole { Admin, Instructor, Student }
     public enum MaterialType 
     { 
-        [Display(Name = "Tài liệu")] Document 
+        [Display(Name = "TÃ i liá»‡u")] Document 
     }
     public enum AssignmentStatus { Pending, Accepted, Declined }
     public enum PaymentStatus { Pending, Partial, Completed, Rejected }
     public enum EnrollmentStatus { Active, Suspended, Completed }
     public enum AssignmentType 
     { 
-        [Display(Name = "Trắc nghiệm")] Quiz, 
-        [Display(Name = "Tự luận")] Essay 
+        [Display(Name = "Tráº¯c nghiá»‡m")] Quiz, 
+        [Display(Name = "Tá»± luáº­n")] Essay 
     }
     public enum QuizOption { A, B, C, D }
     public enum NotificationType { System, Email }
@@ -31,17 +31,15 @@ namespace SmartTutor.Models
         [MaxLength(20)] public string? Phone { get; set; }
         [MaxLength(500)] public string? Avatar { get; set; }
         [MaxLength(500)] public string? Bio { get; set; }
-        public int? Age { get; set; } // Độ tuổi — dùng cho AI gợi ý khóa học
-        [MaxLength(100)] public string? Occupation { get; set; } // Nghề nghiệp — dùng cho AI gợi ý khóa học
+        public int? Age { get; set; } // Äá»™ tuá»•i â€” dÃ¹ng cho AI gá»£i Ã½ khÃ³a há»c
+        [MaxLength(100)] public string? Occupation { get; set; } // Nghá» nghiá»‡p â€” dÃ¹ng cho AI gá»£i Ã½ khÃ³a há»c
         public UserRole Role { get; set; }
         public bool IsLocked { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-        // Dùng cho chức năng Quên mật khẩu
         public string? PasswordResetToken { get; set; }
         public DateTime? PasswordResetTokenExpiry { get; set; }
 
-        // Navigations
         public Instructor? InstructorProfile { get; set; }
         public ICollection<Order> Orders { get; set; } = new List<Order>();
         public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
@@ -78,7 +76,7 @@ namespace SmartTutor.Models
         public int? CategoryID { get; set; }
         
         [MaxLength(50)]
-        public string? CourseCode { get; set; } // Mã khóa học (Ví dụ: ST-001)
+        public string? CourseCode { get; set; } // MÃ£ khÃ³a há»c (VÃ­ dá»¥: ST-001)
 
         [Required, MaxLength(255)] public string CourseName { get; set; } = null!;
         [MaxLength(2000)] public string? Description { get; set; }
@@ -91,7 +89,7 @@ namespace SmartTutor.Models
         [MaxLength(500)] public string? Tags { get; set; }
 
         [Column(TypeName = "nvarchar(max)")]
-        public string? AI_SearchMap { get; set; } // Dữ liệu tóm tắt phục vụ hệ gợi ý AI
+        public string? AI_SearchMap { get; set; } // Dá»¯ liá»‡u tÃ³m táº¯t phá»¥c vá»¥ há»‡ gá»£i Ã½ AI
 
         public Category? CategoryRef { get; set; }
         public ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
@@ -124,7 +122,7 @@ namespace SmartTutor.Models
         [MaxLength(500)] public string? MeetingLink { get; set; }
         [MaxLength(500)] public string? RecordLink { get; set; }
         public DateTime? LessonDate { get; set; }
-        public bool IsPreview { get; set; } = false; // Đánh dấu bài học thử miễn phí
+        public bool IsPreview { get; set; } = false; // ÄÃ¡nh dáº¥u bÃ i há»c thá»­ miá»…n phÃ­
 
         public Course Course { get; set; } = null!;
         public ICollection<Material> Materials { get; set; } = new List<Material>();
@@ -166,8 +164,8 @@ namespace SmartTutor.Models
         public decimal PaidAmount { get; set; } = 0;
         public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.Pending;
         public DateTime OrderDate { get; set; } = DateTime.Now;
-        [MaxLength(50)] public string? InvoiceNumber { get; set; } // Số hóa đơn (VD: ST-20240422-13)
-        public DateTime? ExportedDate { get; set; } // Ngày xuất hóa đơn
+        [MaxLength(50)] public string? InvoiceNumber { get; set; } // Sá»‘ hÃ³a Ä‘Æ¡n (VD: ST-20240422-13)
+        public DateTime? ExportedDate { get; set; } // NgÃ y xuáº¥t hÃ³a Ä‘Æ¡n
 
         public User Student { get; set; } = null!;
         public Course Course { get; set; } = null!;

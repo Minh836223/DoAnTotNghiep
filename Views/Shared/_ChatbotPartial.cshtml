@@ -150,8 +150,8 @@
 
                 const response = await fetch('/AIChat/SendMessage', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: `message=${encodeURIComponent(message)}&courseId=${courseId || ''}`
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message, courseId: courseId ? parseInt(courseId) : null })
                 });
 
                 const data = await response.json();

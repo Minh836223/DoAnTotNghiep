@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SmartTutor.Data;
 using SmartTutor.Models;
 using System.Net.Http;
@@ -25,53 +25,48 @@ namespace SmartTutor.Services
 
         public async Task<string> GenerateResponseAsync(string prompt, string context = "", List<ChatHistory>? history = null, UserRole role = UserRole.Student)
         {
-            // 1. Lấy API Key và System Prompt từ Database dựa trên vai trò
             var settings = await _context.SystemSettings.ToListAsync();
             var apiKey = settings.FirstOrDefault(s => s.Key == "Gemini_ApiKey")?.Value;
             
             string settingKey = role == UserRole.Instructor ? "Gemini_InstructorPrompt" : "Gemini_SystemPrompt";
             var systemInstructions = settings.FirstOrDefault(s => s.Key == settingKey)?.Value;
 
-            // Fallback nếu chưa cấu hình trong Admin
             if (string.IsNullOrEmpty(systemInstructions))
             {
                 systemInstructions = role == UserRole.Instructor 
-                    ? "Bạn là Trợ lý Giảng dạy của SmartTutor. Hãy hỗ trợ giảng viên nhiệt tình trong việc soạn bài và quản lý lớp học."
-                    : "Bạn là trợ lý học tập thông minh của SmartTutor. Hãy trả lời chuyên nghiệp, thân thiện bằng tiếng Việt.";
+                    ? "Báº¡n lÃ  Trá»£ lÃ½ Giáº£ng dáº¡y cá»§a SmartTutor. HÃ£y há»— trá»£ giáº£ng viÃªn nhiá»‡t tÃ¬nh trong viá»‡c soáº¡n bÃ i vÃ  quáº£n lÃ½ lá»›p há»c."
+                    : "Báº¡n lÃ  trá»£ lÃ½ há»c táº­p thÃ´ng minh cá»§a SmartTutor. HÃ£y tráº£ lá»i chuyÃªn nghiá»‡p, thÃ¢n thiá»‡n báº±ng tiáº¿ng Viá»‡t.";
             }
 
             if (string.IsNullOrEmpty(apiKey))
             {
-                return "[Hệ thống] Chưa cấu hình API Key trong phần Cấu hình hệ thống.";
+                return "[Há»‡ thá»‘ng] ChÆ°a cáº¥u hÃ¬nh API Key trong pháº§n Cáº¥u hÃ¬nh há»‡ thá»‘ng.";
             }
 
-            // 2. Xây dựng system message (RAG & System Instructions)
             var systemMessage = systemInstructions;
             
-            // QUY TẮC NGHIÊM NGẶT
-            systemMessage += "\n\nQUY TẮC QUAN TRỌNG (BẮT BUỘC TUÂN THỦ):" +
-                             "\n- TUYỆT ĐỐI KHÔNG sử dụng dấu sao (**) để bôi đậm. Tuyệt đối không!" +
-                             "\n- Định dạng danh sách: Luôn sử dụng dấu gạch ngang (-) ở đầu dòng cho mỗi mục." +
-                             "\n- Tiêu đề mục: Viết hoa toàn bộ tiêu đề (Ví dụ: 1. GIỚI THIỆU KHÓA HỌC:)." +
-                             "\n- GỢI Ý KHÓA HỌC: Bất cứ khi nào bạn kể tên hoặc gợi ý các khóa học cụ thể, bạn BẮT BUỘC phải thêm tag [RECOMMEND: chủ đề hoặc tên khóa học] ở cuối câu trả lời của mình." +
-                             "\n- Các chính sách: Chỉ tóm tắt các chính sách khi người dùng thực hiện các thao tác hỏi thẳng về quyền lợi bài học hoặc quy định chung của SmartTutor." +
-                             "\n- Tuyệt đối không bịa đặt số liệu tài chính hoặc chính sách bảo mật của giảng viên cho học viên.";
+            systemMessage += "\n\nQUY Táº®C QUAN TRá»ŒNG (Báº®T BUá»˜C TUÃ‚N THá»¦):" +
+                             "\n- TUYá»†T Äá»I KHÃ”NG sá»­ dá»¥ng dáº¥u sao (**) Ä‘á»ƒ bÃ´i Ä‘áº­m. Tuyá»‡t Ä‘á»‘i khÃ´ng!" +
+                             "\n- Äá»‹nh dáº¡ng danh sÃ¡ch: LuÃ´n sá»­ dá»¥ng dáº¥u gáº¡ch ngang (-) á»Ÿ Ä‘áº§u dÃ²ng cho má»—i má»¥c." +
+                             "\n- TiÃªu Ä‘á» má»¥c: Viáº¿t hoa toÃ n bá»™ tiÃªu Ä‘á» (VÃ­ dá»¥: 1. GIá»šI THIá»†U KHÃ“A Há»ŒC:)." +
+                             "\n- Gá»¢I Ã KHÃ“A Há»ŒC: Báº¥t cá»© khi nÃ o báº¡n ká»ƒ tÃªn hoáº·c gá»£i Ã½ cÃ¡c khÃ³a há»c cá»¥ thá»ƒ, báº¡n Báº®T BUá»˜C pháº£i thÃªm tag [RECOMMEND: chá»§ Ä‘á» hoáº·c tÃªn khÃ³a há»c] á»Ÿ cuá»‘i cÃ¢u tráº£ lá»i cá»§a mÃ¬nh." +
+                             "\n- CÃ¡c chÃ­nh sÃ¡ch: Chá»‰ tÃ³m táº¯t cÃ¡c chÃ­nh sÃ¡ch khi ngÆ°á»i dÃ¹ng thá»±c hiá»‡n cÃ¡c thao tÃ¡c há»i tháº³ng vá» quyá»n lá»£i bÃ i há»c hoáº·c quy Ä‘á»‹nh chung cá»§a SmartTutor." +
+                             "\n- Tuyá»‡t Ä‘á»‘i khÃ´ng bá»‹a Ä‘áº·t sá»‘ liá»‡u tÃ i chÃ­nh hoáº·c chÃ­nh sÃ¡ch báº£o máº­t cá»§a giáº£ng viÃªn cho há»c viÃªn.";
 
             if (role == UserRole.Instructor)
             {
-                systemMessage += "\n- Trợ lý Giảng dạy: Dùng đúng số liệu 'NGỮ CẢNH HỆ THỐNG', KHÔNG tự chế hoa hồng/doanh thu. Công thức: [Doanh thu]*[% Hoa hồng].";
+                systemMessage += "\n- Trá»£ lÃ½ Giáº£ng dáº¡y: DÃ¹ng Ä‘Ãºng sá»‘ liá»‡u 'NGá»® Cáº¢NH Há»† THá»NG', KHÃ”NG tá»± cháº¿ hoa há»“ng/doanh thu. CÃ´ng thá»©c: [Doanh thu]*[% Hoa há»“ng].";
             }
             else
             {
-                systemMessage += "\n- Bảo mật: KHÔNG trả lời về lương/hoa hồng/chính sách giảng viên cho học viên.";
+                systemMessage += "\n- Báº£o máº­t: KHÃ”NG tráº£ lá»i vá» lÆ°Æ¡ng/hoa há»“ng/chÃ­nh sÃ¡ch giáº£ng viÃªn cho há»c viÃªn.";
             }
 
             if (!string.IsNullOrEmpty(context))
             {
-                systemMessage += $"\n\nNGỮ CẢNH DỮ LIỆU CÁ NHÂN:\n{context}";
+                systemMessage += $"\n\nNGá»® Cáº¢NH Dá»® LIá»†U CÃ NHÃ‚N:\n{context}";
             }
 
-            // 3. Xây dựng danh sách tin nhắn bao gồm lịch sử
             var messages = new List<object>
             {
                 new { role = "system", content = systemMessage }
@@ -88,7 +83,6 @@ namespace SmartTutor.Services
 
             messages.Add(new { role = "user", content = prompt });
 
-            // 4. Groq API — format tương thích OpenAI
             var requestBody = new
             {
                 model = GroqModel,
@@ -99,7 +93,6 @@ namespace SmartTutor.Services
 
             var jsonContent = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
 
-            // Auth bằng Bearer token
             _httpClient.DefaultRequestHeaders.Authorization =
                 new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
 
@@ -118,22 +111,21 @@ namespace SmartTutor.Services
                     if (firstChoice.TryGetProperty("message", out var message) &&
                         message.TryGetProperty("content", out var content))
                     {
-                        return content.GetString() ?? "AI không có câu trả lời.";
+                        return content.GetString() ?? "AI khÃ´ng cÃ³ cÃ¢u tráº£ lá»i.";
                     }
                 }
-                return "Lỗi phân tích dữ liệu AI.";
+                return "Lá»—i phÃ¢n tÃ­ch dá»¯ liá»‡u AI.";
             }
 
             var errorBody = await response.Content.ReadAsStringAsync();
-            return $"[Lỗi AI]: {response.StatusCode} - {errorBody}";
+            return $"[Lá»—i AI]: {response.StatusCode} - {errorBody}";
         }
 
-        // Giữ lại để tương thích với nút chẩn đoán trong Admin
         public async Task<string> ListModelsAsync()
         {
             var settings = await _context.SystemSettings.ToListAsync();
             var apiKey = settings.FirstOrDefault(s => s.Key == "Gemini_ApiKey")?.Value;
-            if (string.IsNullOrEmpty(apiKey)) return "Chưa có API Key.";
+            if (string.IsNullOrEmpty(apiKey)) return "ChÆ°a cÃ³ API Key.";
 
             _httpClient.DefaultRequestHeaders.Authorization =
                 new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);

@@ -2,15 +2,15 @@
 
 <div>
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold m-0 text-dark"><i class="bi bi-speedometer2 text-primary me-2"></i> Dashboard Thống kê</h2>
+        <h2 class="fw-bold m-0 text-dark">Dashboard thống kê</h2>
         <div class="text-muted small fw-500">
             Cập nhật lần cuối: @DateTime.Now.ToString("HH:mm dd/MM/yyyy")
         </div>
     </div>
 
-    <!-- Stats Row -->
+    <!-- Stats Row (5 cards) -->
     <div class="row g-4 mb-5">
-        <div class="col-md-3">
+        <div class="col-lg col-md-6">
             <div class="card border-0 shadow-sm rounded-4 stat-card overflow-hidden h-100">
                 <div class="card-body p-4 position-relative">
                     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -21,38 +21,36 @@
                     </div>
                     <h3 class="fw-bold mb-1 text-dark">@ViewBag.TotalUsers</h3>
                     <p class="text-muted small mb-0 text-uppercase tracking-wider fw-bold">Tổng người dùng</p>
-                                    </div>
+                </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-lg col-md-6">
             <div class="card border-0 shadow-sm rounded-4 stat-card overflow-hidden h-100">
                 <div class="card-body p-4 position-relative">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div class="stat-icon bg-info-soft text-info rounded-3 text-center d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                             <i class="bi bi-journal-check fs-4"></i>
                         </div>
-                        <span class="badge bg-info-soft text-info rounded-pill extra-small">Mới: 5</span>
                     </div>
                     <h3 class="fw-bold mb-1 text-dark">@ViewBag.TotalCourses</h3>
                     <p class="text-muted small mb-0 text-uppercase tracking-wider fw-bold">Tổng khóa học</p>
-                                    </div>
+                </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-lg col-md-6">
             <div class="card border-0 shadow-sm rounded-4 stat-card overflow-hidden h-100">
                 <div class="card-body p-4 position-relative">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div class="stat-icon bg-warning-soft text-warning rounded-3 text-center d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                             <i class="bi bi-cart-check fs-4"></i>
                         </div>
-                        <span class="badge bg-warning-soft text-warning rounded-pill extra-small">Tháng này</span>
                     </div>
                     <h3 class="fw-bold mb-1 text-dark">@ViewBag.TotalEnrollments</h3>
-                    <p class="text-muted small mb-0 text-uppercase tracking-wider fw-bold">Tổng lượt đăng ký</p>
-                                    </div>
+                    <p class="text-muted small mb-0 text-uppercase tracking-wider fw-bold">Tổng lượt mua</p>
+                </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-lg col-md-6">
             <div class="card border-0 shadow-sm rounded-4 stat-card overflow-hidden h-100 bg-primary text-white">
                 <div class="card-body p-4 position-relative">
                     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -62,12 +60,25 @@
                         <i class="bi bi-graph-up-arrow fs-5 opacity-50"></i>
                     </div>
                     <h3 class="fw-bold mb-1">@(((decimal)ViewBag.TotalRevenue).ToString("N0"))</h3>
-                    <p class="opacity-75 small mb-0 text-uppercase tracking-wider fw-bold">Doanh thu VNĐ</p>
+                    <p class="opacity-75 small mb-0 text-uppercase tracking-wider fw-bold">Doanh thu (VNĐ)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 stat-card overflow-hidden h-100" style="background: linear-gradient(135deg, #10b981, #059669); color: white;">
+                <div class="card-body p-4 position-relative">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="stat-icon bg-white rounded-3 text-center d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; color: #10b981;">
+                            <i class="bi bi-wallet2 fs-4"></i>
+                        </div>
+                        <i class="bi bi-piggy-bank fs-5 opacity-50"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">@(((decimal)ViewBag.NetProfit).ToString("N0"))</h3>
+                    <p class="opacity-75 small mb-0 text-uppercase tracking-wider fw-bold">Lợi nhuận (VNĐ)</p>
                 </div>
             </div>
         </div>
     </div>
-
 </div>
 
 <style>
@@ -79,38 +90,37 @@
     .bg-warning-soft { background-color: rgba(245,158,11,0.08); }
     .bg-danger-soft { background-color: rgba(239,68,68,0.08); }
     .bg-light-soft { background-color: #f8fafc; }
-    .btn-light-soft { background-color: #f1f5f9; color: #475569; }
-    .btn-light-soft:hover { background-color: #e2e8f0; }
     .extra-small { font-size: 0.7rem; }
     .fw-500 { font-weight: 500; }
 </style>
 
 <div class="row mb-5">
-    <!-- Doanh thu theo tháng -->
+    <!-- Biểu đồ doanh thu (Line Chart) -->
     <div class="col-md-12 mb-4">
-        <h4 class="fw-bold mb-3 border-start border-4 border-info ps-2">Chi tiết Doanh thu Từng tháng (Năm @DateTime.Now.Year)</h4>
+        <h4 class="fw-bold mb-3 border-start border-4 border-info ps-2">Chi tiết doanh thu</h4>
         <div class="card shadow-sm border-0">
-            <div class="card-body p-0">
-                <div class="row g-0">
-                    @{
-                        var monthlyRevenue = ViewBag.MonthlyRevenue as System.Collections.Generic.Dictionary<int, decimal>;
-                    }
-                    @for (int i = 1; i <= 12; i++)
-                    {
-                        var rev = monthlyRevenue != null && monthlyRevenue.ContainsKey(i) ? monthlyRevenue[i] : 0;
-                        <div class="col-lg-2 col-md-3 col-sm-4 col-6 border-bottom border-end p-3 text-center @(rev > 0 ? "bg-light" : "")">
-                            <h6 class="text-muted mb-2">Tháng @i</h6>
-                            <h6 class="fw-bold mb-0 @(rev > 0 ? "text-success" : "text-secondary")">@string.Format("{0:N0} ₫", rev)</h6>
-                        </div>
-                    }
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted">Từ ngày</label>
+                        <input type="date" id="revenueStartDate" class="form-control form-control-sm" value="@DateTime.Now.ToString("yyyy-01-01")" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted">Đến ngày</label>
+                        <input type="date" id="revenueEndDate" class="form-control form-control-sm" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button id="btnFilterRevenue" class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel me-1"></i> Lọc doanh thu</button>
+                    </div>
                 </div>
+                <canvas id="revenueLineChart" height="100"></canvas>
             </div>
         </div>
     </div>
 
     <!-- Top bán chạy -->
     <div class="col-md-6">
-        <h4 class="fw-bold mb-3 border-start border-4 border-success ps-2">Top 5 Bán Chạy</h4>
+        <h4 class="fw-bold mb-3 border-start border-4 border-success ps-2">Top 5 bán chạy</h4>
         <div class="card shadow-sm border-0">
             <div class="list-group list-group-flush">
                 @foreach (var item in ViewBag.TopSellingCourses ?? Enumerable.Empty<dynamic>())
@@ -126,14 +136,19 @@
 
     <!-- Mua ít nhất -->
     <div class="col-md-6">
-        <h4 class="fw-bold mb-3 border-start border-4 border-danger ps-2">Top 5 Bán Kém</h4>
+        <h4 class="fw-bold mb-3 border-start border-4 border-danger ps-2">Top 5 bán kém</h4>
         <div class="card shadow-sm border-0">
             <div class="list-group list-group-flush">
                 @foreach (var item in ViewBag.WorstSellingCourses ?? Enumerable.Empty<dynamic>())
                 {
-                    <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-                        <span class="fw-medium text-dark"><i class="bi bi-arrow-down-circle-fill text-danger me-2"></i> @item.CourseName</span>
-                        <span class="badge bg-secondary rounded-pill px-3 py-2">@item.SalesCount lượt mua</span>
+                    var lastPurchase = (DateTime)item.LastPurchase;
+                    var daysSince = (DateTime.Now - lastPurchase).Days;
+                    <div class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-medium text-dark"><i class="bi bi-arrow-down-circle-fill text-danger me-2"></i> @item.CourseName</span>
+                            <span class="badge bg-secondary rounded-pill px-3 py-2">@item.SalesCount lượt mua</span>
+                        </div>
+                        <small class="text-muted"><i class="bi bi-clock me-1"></i>Lần mua cuối: @daysSince ngày trước (@lastPurchase.ToString("dd/MM/yyyy"))</small>
                     </div>
                 }
             </div>
@@ -143,14 +158,19 @@
 
 <div class="row">
     <div class="col-md-12">
-        <h4 class="fw-bold mb-3 border-start border-4 border-warning ps-2">Chi tiết Thu nhập Giảng viên (Năm @DateTime.Now.Year)</h4>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold m-0 border-start border-4 border-warning ps-2">Chi tiết thu nhập giảng viên</h4>
+            <a href="@Url.Action("ExportInstructorRevenueExcel", "Dashboard")" class="btn btn-success btn-sm">
+                <i class="bi bi-file-earmark-excel me-1"></i> Xuất Excel
+            </a>
+        </div>
         <div class="card shadow-sm border-0">
             <div class="card-body p-0">
                 <table class="table table-hover mb-0">
                     <thead class="bg-light">
                         <tr>
                             <th class="ps-4">Tháng</th>
-                            <th>Tên Giảng viên</th>
+                            <th>Tên giảng viên</th>
                             <th class="text-center">% Hoa hồng</th>
                             <th class="text-end pe-4">Số tiền nhận được</th>
                         </tr>
@@ -171,7 +191,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="3" class="text-center py-4 text-muted">Chưa có dữ liệu doanh thu cho giảng viên.</td>
+                                <td colspan="4" class="text-center py-4 text-muted">Chưa có dữ liệu doanh thu cho giảng viên.</td>
                             </tr>
                         }
                     </tbody>
@@ -181,4 +201,73 @@
     </div>
 </div>
 
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    let revenueChart = null;
 
+    function loadRevenueChart() {
+        const startDate = document.getElementById('revenueStartDate').value;
+        const endDate = document.getElementById('revenueEndDate').value;
+
+        fetch(`/Dashboard/GetRevenueData?startDate=${startDate}&endDate=${endDate}`)
+            .then(res => res.json())
+            .then(data => {
+                const labels = data.map(d => d.date);
+                const values = data.map(d => d.revenue);
+
+                if (revenueChart) revenueChart.destroy();
+
+                const ctx = document.getElementById('revenueLineChart').getContext('2d');
+                const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                gradient.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
+                gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+                revenueChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Doanh thu (VNĐ)',
+                            data: values,
+                            borderColor: '#3b82f6',
+                            backgroundColor: gradient,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 7,
+                            pointBackgroundColor: '#3b82f6',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => new Intl.NumberFormat('vi-VN').format(ctx.raw) + ' VNĐ'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: v => new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(v) + ' ₫'
+                                },
+                                grid: { color: 'rgba(0,0,0,0.05)' }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(err => console.error('Error loading revenue data:', err));
+    }
+
+    document.getElementById('btnFilterRevenue').addEventListener('click', loadRevenueChart);
+    document.addEventListener('DOMContentLoaded', loadRevenueChart);
+</script>

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartTutor.Data;
 using SmartTutor.Models;
@@ -39,7 +39,6 @@ namespace SmartTutor.Controllers
 
             if (string.IsNullOrWhiteSpace(message)) return Json(new { success = false });
 
-            // 1. Lấy thông tin User
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("UserId");
             User? currentUser = null;
             if (userIdStr != null && int.TryParse(userIdStr, out int userId))
@@ -47,7 +46,6 @@ namespace SmartTutor.Controllers
                 currentUser = await _context.Users.FindAsync(userId);
             }
 
-            // 2. Lấy lịch sử chat (10 câu gần nhất)
             var history = currentUser != null 
                 ? await _context.ChatHistories
                     .Where(h => h.UserID == currentUser.UserID)
@@ -56,26 +54,25 @@ namespace SmartTutor.Controllers
                     .ToListAsync()
                 : new List<ChatHistory>();
 
-            // 3. Xây dựng ngữ cảnh (Context)
             string context = "";
             if (currentUser != null)
             {
                 var profileParts = new List<string>();
                 var missingParts = new List<string>();
 
-                if (currentUser.Age.HasValue) profileParts.Add($"{currentUser.Age} tuổi");
-                else missingParts.Add("Độ tuổi");
+                if (currentUser.Age.HasValue) profileParts.Add($"{currentUser.Age} tuá»•i");
+                else missingParts.Add("Äá»™ tuá»•i");
 
                 if (!string.IsNullOrEmpty(currentUser.Occupation)) profileParts.Add(currentUser.Occupation);
-                else missingParts.Add("Nghề nghiệp");
+                else missingParts.Add("Nghá» nghiá»‡p");
 
                 if (profileParts.Any())
-                    context += $"THÔNG TIN HỌC VIÊN HIỆN TẠI: {string.Join(", ", profileParts)}.\n";
+                    context += $"THÃ”NG TIN Há»ŒC VIÃŠN HIá»†N Táº I: {string.Join(", ", profileParts)}.\n";
                 
                 if (missingParts.Any())
-                    context += $"THÔNG TIN HỒ SƠ CÒN THIẾU: {string.Join(", ", missingParts)} (Hãy hỏi người dùng nếu cần tư vấn).\n";
+                    context += $"THÃ”NG TIN Há»’ SÆ  CÃ’N THIáº¾U: {string.Join(", ", missingParts)} (HÃ£y há»i ngÆ°á»i dÃ¹ng náº¿u cáº§n tÆ° váº¥n).\n";
 
-                // --- MỚI: Lấy danh sách khóa học đã đăng ký ---
+                
                 var enrolledCourseNames = await _context.Enrollments
                     .Where(e => e.StudentID == currentUser.UserID && e.Status == EnrollmentStatus.Active)
                     .Include(e => e.Course)
@@ -83,10 +80,10 @@ namespace SmartTutor.Controllers
                     .ToListAsync();
                 
                 if (enrolledCourseNames.Any())
-                    context += $"CÁC KHÓA HỌC ĐÃ ĐĂNG KÝ: {string.Join(", ", enrolledCourseNames)}.\n";
+                    context += $"CÃC KHÃ“A Há»ŒC ÄÃƒ ÄÄ‚NG KÃ: {string.Join(", ", enrolledCourseNames)}.\n";
             }
 
-            // --- MỚI: Xử lý cho GIẢNG VIÊN ---
+            
             UserRole currentRole = currentUser?.Role ?? UserRole.Student;
             if (currentRole == UserRole.Instructor)
             {
@@ -103,7 +100,6 @@ namespace SmartTutor.Controllers
                         .Select(ca => ca.CourseID)
                         .ToList();
 
-                    // 1. Tính toán thu nhập & Số học viên
                     decimal totalIncome = 0;
                     int totalStudents = 0;
                     foreach (var ca in instructorProfile.CourseAssignments.Where(ca => ca.Status == AssignmentStatus.Accepted))
@@ -113,7 +109,6 @@ namespace SmartTutor.Controllers
                         totalStudents += completedOrders.Count;
                     }
 
-                    // 2. Tính toán bài tập & điểm số
                     var assignments = await _context.StudentAssignments
                         .Where(sa => assignedCourseIds.Contains(sa.Lesson.CourseID))
                         .ToListAsync();
@@ -127,20 +122,20 @@ namespace SmartTutor.Controllers
                         ? (decimal)allSubmissions.Where(s => s.Grade.HasValue).Average(s => (double)s.Grade!.Value) 
                         : 0;
 
-                    context += "\n--- NGỮ CẢNH HỆ THỐNG (Dành cho Giảng viên) ---\n" +
-                               $"- Tổng số học viên đang quản lý: {totalStudents}\n" +
-                               $"- Thu nhập cộng dồn (tháng này): {totalIncome:N0} VNĐ\n" +
-                               $"- Số bài tập học viên chưa chấm: {pendingSubmissions}\n" +
-                               $"- Điểm trung bình của các lớp: {avgGrade:N1}/10\n" +
-                               $"- Tổng số khóa học đang dạy: {assignedCourseIds.Count}\n";
+                    context += "\n--- NGá»® Cáº¢NH Há»† THá»NG (DÃ nh cho Giáº£ng viÃªn) ---\n" +
+                               $"- Tá»•ng sá»‘ há»c viÃªn Ä‘ang quáº£n lÃ½: {totalStudents}\n" +
+                               $"- Thu nháº­p cá»™ng dá»“n (thÃ¡ng nÃ y): {totalIncome:N0} VNÄ\n" +
+                               $"- Sá»‘ bÃ i táº­p há»c viÃªn chÆ°a cháº¥m: {pendingSubmissions}\n" +
+                               $"- Äiá»ƒm trung bÃ¬nh cá»§a cÃ¡c lá»›p: {avgGrade:N1}/10\n" +
+                               $"- Tá»•ng sá»‘ khÃ³a há»c Ä‘ang dáº¡y: {assignedCourseIds.Count}\n";
 
                     if (instructorProfile.CourseAssignments.Any(ca => ca.Status == AssignmentStatus.Accepted))
                     {
                         var courseInfo = instructorProfile.CourseAssignments
                             .Where(ca => ca.Status == AssignmentStatus.Accepted)
-                            .Select(ca => $"- {ca.Course.CourseName} (Mã: {ca.Course.CourseCode})")
+                            .Select(ca => $"- {ca.Course.CourseName} (MÃ£: {ca.Course.CourseCode})")
                             .ToList();
-                        context += $"CHI TIẾT CÁC LỚP CỦA BẠN:\n{string.Join("\n", courseInfo)}\n";
+                        context += $"CHI TIáº¾T CÃC Lá»šP Cá»¦A Báº N:\n{string.Join("\n", courseInfo)}\n";
                     }
                 }
             }
@@ -149,26 +144,25 @@ namespace SmartTutor.Controllers
             {
                 var course = await _context.Courses.FindAsync(courseId.Value);
                 if (course != null)
-                    context += $"Học viên đang xem khóa học: {course.CourseName} (Mã: {course.CourseCode}). Mô tả: {course.Description}.\n";
+                    context += $"Há»c viÃªn Ä‘ang xem khÃ³a há»c: {course.CourseName} (MÃ£: {course.CourseCode}). MÃ´ táº£: {course.Description}.\n";
             }
 
-            // --- MỚI: Cung cấp danh sách TẤT CẢ khóa học hiện có để AI không ảo tưởng ---
+            
             var allAvailableCourses = await _context.Courses
                 .Where(c => c.IsActive)
+                .Where(c => c.Enrollments.Count(e => e.Status == EnrollmentStatus.Active) < c.MaxStudents)
                 .Select(c => c.CourseName)
                 .ToListAsync();
             
             if (allAvailableCourses.Any())
-                context += $"\nDANH SÁCH KHÓA HỌC THỰC TẾ TRÊN HỆ THỐNG (Chỉ được tư vấn trong danh sách này):\n- {string.Join("\n- ", allAvailableCourses)}\n";
+                context += $"\nDANH SÃCH KHÃ“A Há»ŒC THá»°C Táº¾ TRÃŠN Há»† THá»NG (Chá»‰ Ä‘Æ°á»£c tÆ° váº¥n trong danh sÃ¡ch nÃ y):\n- {string.Join("\n- ", allAvailableCourses)}\n";
 
-            // 4. Gọi AI để lấy câu trả lời (Truyền thêm Role)
             var aiResponse = await _geminiService.GenerateResponseAsync(message, context, history, currentRole);
 
-            // 5. Xử lý các Tag thông minh từ AI
             object? recommendedCourses = null;
             string finalReply = aiResponse;
 
-            // --- A. Cập nhật hồ sơ ---
+            
             var profileMatch = System.Text.RegularExpressions.Regex.Match(aiResponse, @"\[UPDATE_PROFILE: Age=(\d+)?,?\s*Occupation=([^\]]+)?\]");
             if (profileMatch.Success && currentUser != null)
             {
@@ -180,7 +174,7 @@ namespace SmartTutor.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            // --- B. Gợi ý khóa học thông minh ---
+            
             var recommendMatch = System.Text.RegularExpressions.Regex.Match(aiResponse, @"\[RECOMMEND:\s*([^\]]+)\]");
             if (recommendMatch.Success)
             {
@@ -195,15 +189,13 @@ namespace SmartTutor.Controllers
             }
             else
             {
-                // MỞ RỘNG: Kiểm tra cả từ khóa trong tin nhắn và sự xuất hiện của tên khóa học trong câu trả lời
                 var lowercaseMsg = message.ToLower();
-                bool isAskingForAdvice = lowercaseMsg.Contains("gợi ý") || lowercaseMsg.Contains("tư vấn") || 
-                                       lowercaseMsg.Contains("khóa học") || lowercaseMsg.Contains("nên học") ||
-                                       lowercaseMsg.Contains("tiếp theo") || lowercaseMsg.Contains("giới thiệu");
+                bool isAskingForAdvice = lowercaseMsg.Contains("gá»£i Ã½") || lowercaseMsg.Contains("tÆ° váº¥n") || 
+                                       lowercaseMsg.Contains("khÃ³a há»c") || lowercaseMsg.Contains("nÃªn há»c") ||
+                                       lowercaseMsg.Contains("tiáº¿p theo") || lowercaseMsg.Contains("giá»›i thiá»‡u");
                 
                 if (isAskingForAdvice || allAvailableCourses.Any(cName => finalReply.Contains(cName, StringComparison.OrdinalIgnoreCase)))
                 {
-                    // Fallback: Tìm gợi ý dựa trên chủ đề của tin nhắn hoặc câu trả lời
                     var searchTopic = isAskingForAdvice ? message : finalReply;
                     var courses = await _recommendationService.GetAIRecommendationsAsync(searchTopic, context);
                     recommendedCourses = courses.Select(c => new { 
@@ -215,14 +207,12 @@ namespace SmartTutor.Controllers
                 }
             }
 
-            // --- C. DẬP TẮT DẤU SAO (**) VÀ DỌN DẸP ---
-            // Manual fallback: Xóa tất cả dấu ** nếu AI cố tình dùng
+            
             finalReply = finalReply.Replace("**", "");
             
             finalReply = System.Text.RegularExpressions.Regex.Replace(finalReply, @"\[UPDATE_PROFILE:.*?\]", "").Trim();
             finalReply = System.Text.RegularExpressions.Regex.Replace(finalReply, @"\[RECOMMEND:.*?\]", "").Trim();
 
-            // 6. Lưu lịch sử chat
             if (currentUser != null)
             {
                 var historyRecord = new ChatHistory

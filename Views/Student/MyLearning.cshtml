@@ -83,7 +83,6 @@
     <hr class="mt-5 mb-5 opacity-10" />
     <div class="d-flex align-items-center mb-4">
         <h3 class="fw-bold mb-0 me-2"><i class="bi bi-stars text-warning"></i> Gợi ý dành riêng cho bạn</h3>
-        <span class="badge bg-warning-soft text-warning rounded-pill" style="background-color: rgba(245, 158, 11, 0.1); padding: 0.4rem 0.8rem;">Powered by AI</span>
     </div>
     <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
         @foreach (var item in ViewBag.Recommendations)
@@ -116,8 +115,9 @@
                              <span class="text-muted extra-small">VNĐ</span>
                         </div>
                     </div>
-                    <div class="card-footer bg-white border-0 p-4 pt-0">
-                        <a asp-controller="Home" asp-action="CourseDetails" asp-route-id="@item.CourseID" class="btn btn-outline-primary w-100 rounded-pill">Chi tiết khóa học</a>
+                    <div class="card-footer bg-white border-0 p-4 pt-0 d-flex gap-2">
+                        <a asp-controller="Home" asp-action="CourseDetails" asp-route-id="@item.CourseID" class="btn btn-outline-primary flex-grow-1 rounded-pill btn-sm fw-bold">Chi tiết</a>
+                        <a asp-controller="Student" asp-action="Checkout" asp-route-courseId="@item.CourseID" class="btn btn-primary flex-grow-1 rounded-pill btn-sm fw-bold shadow-sm">Mua ngay</a>
                     </div>
                 </div>
             </div>

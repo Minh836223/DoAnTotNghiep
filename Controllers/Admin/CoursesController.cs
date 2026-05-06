@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -22,7 +22,6 @@ namespace SmartTutor.Controllers.Admin
             _context = context;
         }
 
-        // GET: Courses
         public async Task<IActionResult> Index()
         {
             var courses = _context.Courses
@@ -31,7 +30,6 @@ namespace SmartTutor.Controllers.Admin
             return View(await courses.ToListAsync());
         }
 
-        // POST: Courses/ToggleStatus/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleStatus(int id)
@@ -41,12 +39,11 @@ namespace SmartTutor.Controllers.Admin
             {
                 course.IsActive = !course.IsActive;
                 await _context.SaveChangesAsync();
-                TempData["Success"] = $"Đã {(course.IsActive ? "HIỆN" : "ẨN")} khóa học thành công!";
+                TempData["Success"] = $"ÄÃ£ {(course.IsActive ? "HIá»†N" : "áº¨N")} khÃ³a há»c thÃ nh cÃ´ng!";
             }
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: Courses/CourseProgress/5
         public async Task<IActionResult> CourseProgress(int id)
         {
             var course = await _context.Courses.FindAsync(id);
@@ -55,13 +52,11 @@ namespace SmartTutor.Controllers.Admin
             ViewBag.CourseName = course.CourseName;
             ViewBag.CourseId = id;
 
-            // Get students enrolled
             var enrollments = await _context.Enrollments
                 .Include(e => e.Student)
                 .Where(e => e.CourseID == id && e.Status == EnrollmentStatus.Active)
                 .ToListAsync();
 
-            // Get course assignments pulling in lessons
             var courseAssignments = await _context.StudentAssignments
                 .Include(a => a.Lesson)
                 .Where(a => a.Lesson.CourseID == id)
@@ -69,7 +64,6 @@ namespace SmartTutor.Controllers.Admin
             
             var assignmentIds = courseAssignments.Select(a => a.AssignmentID).ToList();
 
-            // Get all submissions
             var submissions = await _context.Submissions
                 .Where(s => assignmentIds.Contains(s.AssignmentID))
                 .ToListAsync();
@@ -85,19 +79,16 @@ namespace SmartTutor.Controllers.Admin
             return View("~/Views/Instructor/StudentProgress.cshtml", enrollments);
         }
 
-        // GET: Courses/Create
         public IActionResult Create()
         {
             ViewData["CategoryID"] = new SelectList(_context.Categories, "CategoryID", "CategoryName");
             return View();
         }
 
-        // POST: Courses/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("CourseID,CategoryID,CourseCode,CourseName,Description,Price,IsActive,MaxStudents")] Course course, IFormFile thumbnailFile)
         {
-            // Remove navigation and extra properties to ensure validation passes
             ModelState.Remove("CategoryRef");
             ModelState.Remove("Category");
             ModelState.Remove("Tags");
@@ -111,6 +102,14 @@ namespace SmartTutor.Controllers.Admin
 
             if (ModelState.IsValid)
             {
+                if (!string.IsNullOrEmpty(course.CourseCode) && _context.Courses.Any(c => c.CourseCode == course.CourseCode))
+                {
+                    ModelState.AddModelError("CourseCode", "MÃ£ khÃ³a há»c nÃ y Ä‘Ã£ tá»“n táº¡i trong há»‡ thá»‘ng. Vui lÃ²ng chá»n mÃ£ khÃ¡c!");
+                    ViewData["CategoryID"] = new SelectList(_context.Categories, "CategoryID", "CategoryName", course.CategoryID);
+                    TempData["Error"] = "Lá»—i: MÃ£ khÃ³a há»c bá»‹ trÃ¹ng láº·p.";
+                    return View(course);
+                }
+
                 try
                 {
                     if (thumbnailFile != null && thumbnailFile.Length > 0)
@@ -130,21 +129,20 @@ namespace SmartTutor.Controllers.Admin
 
                     _context.Add(course);
                     await _context.SaveChangesAsync();
-                    TempData["Success"] = "Thêm khóa học mới thành công!";
+                    TempData["Success"] = "ThÃªm khÃ³a há»c má»›i thÃ nh cÃ´ng!";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (Exception ex)
                 {
-                    TempData["Error"] = "Có lỗi xảy ra khi lưu khóa học: " + ex.Message;
+                    TempData["Error"] = "CÃ³ lá»—i xáº£y ra khi lÆ°u khÃ³a há»c: " + ex.Message;
                 }
             }
             
             ViewData["CategoryID"] = new SelectList(_context.Categories, "CategoryID", "CategoryName", course.CategoryID);
-            TempData["Error"] = "Vui lòng kiểm tra lại thông tin nhập vào.";
+            TempData["Error"] = "Vui lÃ²ng kiá»ƒm tra láº¡i thÃ´ng tin nháº­p vÃ o.";
             return View(course);
         }
 
-        // GET: Courses/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -161,7 +159,6 @@ namespace SmartTutor.Controllers.Admin
             return View(course);
         }
 
-        // POST: Courses/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("CourseID,CategoryID,CourseCode,CourseName,Description,Thumbnail,Price,IsActive,MaxStudents")] Course course, IFormFile thumbnailFile)
@@ -171,7 +168,6 @@ namespace SmartTutor.Controllers.Admin
                 return NotFound();
             }
 
-            // Remove navigation and extra properties to ensure validation passes
             ModelState.Remove("CategoryRef");
             ModelState.Remove("Category");
             ModelState.Remove("Tags");
@@ -185,6 +181,14 @@ namespace SmartTutor.Controllers.Admin
 
             if (ModelState.IsValid)
             {
+                if (!string.IsNullOrEmpty(course.CourseCode) && _context.Courses.Any(c => c.CourseCode == course.CourseCode && c.CourseID != id))
+                {
+                    ModelState.AddModelError("CourseCode", "MÃ£ khÃ³a há»c nÃ y Ä‘Ã£ tá»“n táº¡i trong há»‡ thá»‘ng. Vui lÃ²ng chá»n mÃ£ khÃ¡c!");
+                    ViewData["CategoryID"] = new SelectList(_context.Categories, "CategoryID", "CategoryName", course.CategoryID);
+                    TempData["Error"] = "Lá»—i: MÃ£ khÃ³a há»c bá»‹ trÃ¹ng láº·p.";
+                    return View(course);
+                }
+
                 try
                 {
                     var existingCourse = await _context.Courses.FindAsync(id);
@@ -193,7 +197,6 @@ namespace SmartTutor.Controllers.Admin
                         return NotFound();
                     }
 
-                    // Update properties
                     existingCourse.CourseName = course.CourseName;
                     existingCourse.CategoryID = course.CategoryID;
                     existingCourse.Description = course.Description;
@@ -219,7 +222,7 @@ namespace SmartTutor.Controllers.Admin
 
                     _context.Update(existingCourse);
                     await _context.SaveChangesAsync();
-                    TempData["Success"] = "Cập nhật khóa học thành công!";
+                    TempData["Success"] = "Cáº­p nháº­t khÃ³a há»c thÃ nh cÃ´ng!";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
@@ -235,16 +238,15 @@ namespace SmartTutor.Controllers.Admin
                 }
                 catch (Exception ex)
                 {
-                    TempData["Error"] = "Có lỗi xảy ra: " + ex.Message;
+                    TempData["Error"] = "CÃ³ lá»—i xáº£y ra: " + ex.Message;
                 }
             }
             
             ViewData["CategoryID"] = new SelectList(_context.Categories, "CategoryID", "CategoryName", course.CategoryID);
-            TempData["Error"] = "Vui lòng kiểm tra lại thông tin nhập vào.";
+            TempData["Error"] = "Vui lÃ²ng kiá»ƒm tra láº¡i thÃ´ng tin nháº­p vÃ o.";
             return View(course);
         }
 
-        // POST: Courses/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -256,7 +258,7 @@ namespace SmartTutor.Controllers.Admin
             }
 
             await _context.SaveChangesAsync();
-            TempData["Success"] = "Đã xóa khóa học thành công!";
+            TempData["Success"] = "ÄÃ£ xÃ³a khÃ³a há»c thÃ nh cÃ´ng!";
             return RedirectToAction(nameof(Index));
         }
 

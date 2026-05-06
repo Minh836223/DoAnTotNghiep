@@ -13,6 +13,46 @@
       "PackagePath": "staticwebassets\\favicon.ico"
     },
     {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\cole_1.png",
+      "PackagePath": "staticwebassets\\images\\partners\\cole_1.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\cole_2.png",
+      "PackagePath": "staticwebassets\\images\\partners\\cole_2.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\cole_3.png",
+      "PackagePath": "staticwebassets\\images\\partners\\cole_3.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\cole_4.png",
+      "PackagePath": "staticwebassets\\images\\partners\\cole_4.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\cole_5.png",
+      "PackagePath": "staticwebassets\\images\\partners\\cole_5.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\cole_6.png",
+      "PackagePath": "staticwebassets\\images\\partners\\cole_6.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\cole_7.png",
+      "PackagePath": "staticwebassets\\images\\partners\\cole_7.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\cole_8.png",
+      "PackagePath": "staticwebassets\\images\\partners\\cole_8.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\cole_9.png",
+      "PackagePath": "staticwebassets\\images\\partners\\cole_9.png"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\images\\partners\\haui.png",
+      "PackagePath": "staticwebassets\\images\\partners\\haui.png"
+    },
+    {
       "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\js\\site.js",
       "PackagePath": "staticwebassets\\js\\site.js"
     },
@@ -245,6 +285,10 @@
       "PackagePath": "staticwebassets\\lib\\jquery\\dist\\jquery.min.map"
     },
     {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\04dd0783-674f-45cd-9c95-ea2b84af87e6_tải xuống (12).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\04dd0783-674f-45cd-9c95-ea2b84af87e6_tải xuống (12).jfif"
+    },
+    {
       "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\0d393b0f-2058-42ad-8ef7-d5d7ba4e4784_ITBA.jfif",
       "PackagePath": "staticwebassets\\uploads\\courses\\0d393b0f-2058-42ad-8ef7-d5d7ba4e4784_ITBA.jfif"
     },
@@ -259,6 +303,10 @@
     {
       "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\47f758f4-7d57-4e52-bcc2-6919417fa348_tải xuống (4).jfif",
       "PackagePath": "staticwebassets\\uploads\\courses\\47f758f4-7d57-4e52-bcc2-6919417fa348_tải xuống (4).jfif"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\49fce1ca-7e1c-49d7-93a9-d0825558817d_ITBA.jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\49fce1ca-7e1c-49d7-93a9-d0825558817d_ITBA.jfif"
     },
     {
       "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\4be41be6-e4e7-4df2-a4b4-87d2e9c47371_tải xuống (1).png",
@@ -301,6 +349,10 @@
       "PackagePath": "staticwebassets\\uploads\\courses\\a5a23a56-0811-4fc3-8d2d-73221c5c1cbb_tải xuống (2).jfif"
     },
     {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\b8ef3b58-e2a6-47c8-b12c-eccf63920531_tải xuống (13).jfif",
+      "PackagePath": "staticwebassets\\uploads\\courses\\b8ef3b58-e2a6-47c8-b12c-eccf63920531_tải xuống (13).jfif"
+    },
+    {
       "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\courses\\bdbef97a-f122-4b5b-b636-bfb6c65626dd_tải xuống (8).jfif",
       "PackagePath": "staticwebassets\\uploads\\courses\\bdbef97a-f122-4b5b-b636-bfb6c65626dd_tải xuống (8).jfif"
     },
@@ -341,8 +393,16 @@
       "PackagePath": "staticwebassets\\uploads\\submissions\\6a3e69a2-7a3f-4eb4-88aa-fc99f28a6f8f_PhieugiadetaiTN_DoVanMinh2022602366.docx"
     },
     {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\submissions\\a899ac0b-6a9b-41d8-8992-463a103e1154_minh.dv2.ovpn",
+      "PackagePath": "staticwebassets\\uploads\\submissions\\a899ac0b-6a9b-41d8-8992-463a103e1154_minh.dv2.ovpn"
+    },
+    {
       "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\submissions\\d0699464-5521-4c70-bb85-0874828c19b9_DATN_Lưu Thành Lâm.docx",
       "PackagePath": "staticwebassets\\uploads\\submissions\\d0699464-5521-4c70-bb85-0874828c19b9_DATN_Lưu Thành Lâm.docx"
+    },
+    {
+      "Id": "D:\\Kỳ 1 năm 4\\DoAn\\SmartTutor\\wwwroot\\uploads\\submissions\\f4b785cf-61c8-4825-8c77-76749716c5c4_Anhck.png",
+      "PackagePath": "staticwebassets\\uploads\\submissions\\f4b785cf-61c8-4825-8c77-76749716c5c4_Anhck.png"
     },
     {
       "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.SmartTutor.Microsoft.AspNetCore.StaticWebAssets.props",

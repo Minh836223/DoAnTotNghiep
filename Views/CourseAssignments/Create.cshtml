@@ -1,20 +1,48 @@
 @model SmartTutor.Models.CourseAssignment
-@{ ViewData["Title"] = "Gán Giảng viên"; }
+@{ ViewData["Title"] = "Gán giảng viên"; }
 
-<h2>Thêm Giảng viên vào Khóa học</h2>
+<h2>Thêm giảng viên vào khóa học</h2>
 <hr />
 <div class="row">
     <div class="col-md-6">
-        <form asp-action="Create">
+        <form asp-action="Create" id="assignForm">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="CourseID" value="@ViewBag.CourseId" />
             
             <div class="form-group mb-3">
-                <label asp-for="InstructorID" class="control-label">Chọn Giảng viên</label>
-                <select asp-for="InstructorID" class="form-select" asp-items="ViewBag.InstructorID">
+                <label asp-for="InstructorID" class="control-label">Chọn giảng viên</label>
+                <select asp-for="InstructorID" class="form-select" asp-items="ViewBag.InstructorID" id="instructorSelect">
                     <option value="">-- Chọn giảng viên --</option>
                 </select>
                 <span asp-validation-for="InstructorID" class="text-danger"></span>
+            </div>
+
+            <!-- Khu vực hiển thị cảnh báo trùng lịch -->
+            <div id="conflictWarning" class="d-none mb-3">
+                <div class="alert alert-warning border-0 shadow-sm rounded-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-2 fs-5"></i>
+                        <strong>Phát hiện trùng lịch giảng dạy!</strong>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0 bg-white" style="font-size: 0.85rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ngày</th>
+                                    <th>Giờ (Sắp gán)</th>
+                                    <th>Giờ (Đang dạy)</th>
+                                    <th>Bài học sắp gán</th>
+                                    <th>Bài học đang dạy</th>
+                                    <th>Khóa đang dạy</th>
+                                </tr>
+                            </thead>
+                            <tbody id="conflictTable"></tbody>
+                        </table>
+                    </div>
+                    <small class="text-muted mt-2 d-block">
+                        <i class="bi bi-info-circle me-1"></i>Bạn vẫn có thể gán nếu các buổi học ở khác giờ trong ngày.
+                    </small>
+                </div>
             </div>
 
             <div class="form-group mb-4">
@@ -25,9 +53,57 @@
             </div>
 
             <div class="form-group">
-                <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Lưu phân công</button>
+                <button type="submit" class="btn btn-primary" id="btnSubmit"><i class="bi bi-save"></i> Lưu phân công</button>
                 <a asp-action="Index" asp-route-courseId="@ViewBag.CourseId" class="btn btn-secondary">Hủy</a>
             </div>
         </form>
     </div>
 </div>
+
+<script>
+    let hasConflict = false;
+
+    document.getElementById('instructorSelect').addEventListener('change', function () {
+        const instructorId = this.value;
+        const courseId = document.querySelector('[name="CourseID"]').value;
+        const warningDiv = document.getElementById('conflictWarning');
+        const tableBody = document.getElementById('conflictTable');
+
+        if (!instructorId) {
+            warningDiv.classList.add('d-none');
+            hasConflict = false;
+            return;
+        }
+
+        fetch(`/CourseAssignments/CheckScheduleConflict?courseId=${courseId}&instructorId=${instructorId}`)
+            .then(res => res.json())
+            .then(data => {
+                hasConflict = data.hasConflict;
+                if (data.hasConflict && data.conflicts.length > 0) {
+                    tableBody.innerHTML = data.conflicts.map(c =>
+                        `<tr class="table-warning">
+                            <td><strong>${c.date}</strong></td>
+                            <td class="text-primary fw-bold">${c.newTime}</td>
+                            <td class="text-danger fw-bold">${c.existingTime}</td>
+                            <td>${c.newLesson}</td>
+                            <td>${c.existingLesson}</td>
+                            <td>${c.existingCourse}</td>
+                        </tr>`
+                    ).join('');
+                    warningDiv.classList.remove('d-none');
+                } else {
+                    warningDiv.classList.add('d-none');
+                }
+            })
+            .catch(() => warningDiv.classList.add('d-none'));
+    });
+
+    document.getElementById('assignForm').addEventListener('submit', function (e) {
+        if (hasConflict) {
+            e.preventDefault();
+            if (confirm(`⚠️ Phát hiện trùng lịch giảng dạy! Bạn vẫn muốn gán giảng viên này?`)) {
+                this.submit();
+            }
+        }
+    });
+</script>

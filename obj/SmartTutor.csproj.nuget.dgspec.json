@@ -56,6 +56,10 @@
               "target": "Package",
               "version": "[4.1.0, )"
             },
+            "ClosedXML": {
+              "target": "Package",
+              "version": "[0.105.0, )"
+            },
             "MailKit": {
               "target": "Package",
               "version": "[4.16.0, )"

@@ -131,17 +131,7 @@
 <div class="income-page">
     <div class="container-fluid">
 
-        <!-- Welcome Banner -->
-        <div class="welcome-banner">
-            <div>
-                <h3>👋 Xin chào, @ViewBag.InstructorName!</h3>
-                <p>Tổng quan thu nhập của bạn — cập nhật theo thời gian thực</p>
-            </div>
-            <div class="welcome-badge">
-                <i class="bi bi-calendar3 me-1"></i>
-                @DateTime.Now.ToString("MMMM yyyy")
-            </div>
-        </div>
+
 
         <!-- Stat Cards -->
         <div class="row g-4 mb-4">
@@ -168,28 +158,25 @@
             </div>
         </div>
 
-        <div class="row g-4">
-
-            <!-- Biểu đồ doanh thu -->
-            <div class="col-lg-7">
-                <div class="chart-card">
-                    <h5><i class="bi bi-bar-chart-line-fill me-2 text-primary"></i> Doanh thu theo khóa học</h5>
-                    @if (Model.Any())
-                    {
-                        <canvas id="incomeChart" height="200"></canvas>
-                    }
-                    else
-                    {
-                        <div class="empty-state">
-                            <i class="bi bi-bar-chart"></i>
-                            <p>Chưa có dữ liệu doanh thu</p>
-                        </div>
-                    }
+        <div class="chart-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                <h5 class="mb-0"><i class="bi bi-graph-up text-success me-2"></i> Biến động thu nhập cá nhân</h5>
+                <div class="d-flex gap-2">
+                    <input type="date" id="startDate" class="form-control form-control-sm" title="Từ ngày">
+                    <input type="date" id="endDate" class="form-control form-control-sm" title="Đến ngày">
+                    <button class="btn btn-sm btn-primary fw-bold" onclick="loadLineChart()"><i class="bi bi-filter"></i> Lọc</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="resetLineChart()"><i class="bi bi-arrow-clockwise"></i> Tháng này</button>
                 </div>
             </div>
+            <div style="height: 300px; width: 100%;">
+                <canvas id="timeSeriesChart"></canvas>
+            </div>
+        </div>
+
+        <div class="row g-4">
 
             <!-- Top khóa học -->
-            <div class="col-lg-5">
+            <div class="col-lg-12">
                 <div class="chart-card">
                     <h5><i class="bi bi-trophy-fill me-2 text-warning"></i> Khóa học nổi bật</h5>
                     @if (Model.Any())
@@ -315,59 +302,96 @@
 @section Scripts {
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    (function () {
-        const labels = @Html.Raw(ViewBag.ChartLabels ?? "[]");
-        const data   = @Html.Raw(ViewBag.ChartData   ?? "[]");
 
-        if (!labels.length) return;
+    // BIỂU ĐỒ ĐƯỜNG (TIME SERIES)
+    let timeSeriesChartInstance = null;
 
-        const ctx = document.getElementById('incomeChart');
-        if (!ctx) return;
+    function initDateInputs() {
+        const today = new Date();
+        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        
+        document.getElementById('endDate').value = today.toISOString().split('T')[0];
+        
+        const yyyy = firstDayOfMonth.getFullYear();
+        const mm = String(firstDayOfMonth.getMonth() + 1).padStart(2, '0');
+        const dd = String(firstDayOfMonth.getDate()).padStart(2, '0');
+        document.getElementById('startDate').value = `${yyyy}-${mm}-${dd}`;
+    }
 
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Thu nhập (₫)',
-                    data: data,
-                    backgroundColor: labels.map((_, i) => {
-                        const colors = [
-                            'rgba(102,126,234,0.8)',
-                            'rgba(118,75,162,0.8)',
-                            'rgba(17,153,142,0.8)',
-                            'rgba(245,158,11,0.8)',
-                            'rgba(59,130,246,0.8)',
-                            'rgba(239,68,68,0.8)',
-                        ];
-                        return colors[i % colors.length];
-                    }),
-                    borderRadius: 8,
-                    borderSkipped: false,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: ctx => ctx.parsed.y.toLocaleString('vi-VN') + ' ₫'
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: '#f1f5f9' },
-                        ticks: {
-                            callback: val => (val / 1000000).toFixed(1) + 'M'
-                        }
-                    },
-                    x: { grid: { display: false } }
-                }
+    async function loadLineChart() {
+        const start = document.getElementById('startDate').value;
+        const end = document.getElementById('endDate').value;
+        
+        try {
+            const res = await fetch(`/InstructorDashboard/GetInstructorRevenueGraph?startDate=${start}&endDate=${end}`);
+            if(!res.ok) return;
+            const dataList = await res.json();
+            
+            const labels = dataList.map(x => x.date);
+            const data = dataList.map(x => x.revenue);
+
+            const ctxLine = document.getElementById('timeSeriesChart');
+            if (timeSeriesChartInstance) {
+                timeSeriesChartInstance.destroy();
             }
-        });
-    })();
+
+            if (!labels.length) {
+                timeSeriesChartInstance = new Chart(ctxLine, {
+                    type: 'line',
+                    data: { labels: ['Không có dữ liệu'], datasets: [{ data: [0] }] },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+                return;
+            }
+
+            timeSeriesChartInstance = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Thu nhập (₫)',
+                        data: data,
+                        borderColor: '#6366f1', // Indigo
+                        backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#6366f1',
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => ctx.parsed.y.toLocaleString('vi-VN') + ' ₫' } }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { callback: val => (val / 1000).toLocaleString('vi-VN') + 'k' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+        } catch (e) {
+            console.error("Lỗi khi tải dữ liệu đồ thị đường", e);
+        }
+    }
+
+    function resetLineChart() {
+        initDateInputs();
+        loadLineChart();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        initDateInputs();
+        loadLineChart();
+    });
 </script>
 }

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartTutor.Data;
@@ -29,19 +29,16 @@ namespace SmartTutor.Controllers.Instructor
             return user?.InstructorProfile?.InstructorID;
         }
 
-        // GET: InstructorDashboard/Assignments (I03, I04: View Assignments and Submissions)
         public async Task<IActionResult> Assignments()
         {
             var instructorId = await GetCurrentInstructorId();
             if (instructorId == null) return NotFound("Instructor profile not found.");
 
-            // Get courses assigned to this instructor
             var assignedCourseIds = await _context.CourseAssignments
                 .Where(ca => ca.InstructorID == instructorId && ca.Status == AssignmentStatus.Accepted)
                 .Select(ca => ca.CourseID)
                 .ToListAsync();
 
-            // Get assignments for lessons in those courses
             var assignments = await _context.StudentAssignments
                 .Include(sa => sa.Lesson)
                 .ThenInclude(l => l.Course)
@@ -52,7 +49,6 @@ namespace SmartTutor.Controllers.Instructor
             return View(assignments);
         }
 
-        // GET: InstructorDashboard/Submissions/5 (I04: View Submissions for a specific assignment)
         public async Task<IActionResult> Submissions(int id)
         {
             var assignment = await _context.StudentAssignments
@@ -71,7 +67,6 @@ namespace SmartTutor.Controllers.Instructor
             return View(submissions);
         }
 
-        // POST: InstructorDashboard/GradeSubmission (I05: Grade and Feedback)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GradeSubmission(int submissionId, decimal grade, string feedback)
@@ -83,36 +78,32 @@ namespace SmartTutor.Controllers.Instructor
 
             if (submission != null)
             {
-                // Bảo vệ: Nếu là bài trắc nghiệm (Tự động chấm) thì không cho giảng viên sửa điểm tay
                 if ((int)submission.Assignment.Type != 1 || submission.Assignment.QuizQuestions.Any()) 
                 {
-                    TempData["Error"] = "⛔ Lỗi: Bài tập trắc nghiệm được chấm tự động, không thể nhập điểm thủ công.";
+                    TempData["Error"] = "â›” Lá»—i: BÃ i táº­p tráº¯c nghiá»‡m Ä‘Æ°á»£c cháº¥m tá»± Ä‘á»™ng, khÃ´ng thá»ƒ nháº­p Ä‘iá»ƒm thá»§ cÃ´ng.";
                     return RedirectToAction(nameof(Submissions), new { id = submission.AssignmentID });
                 }
 
                 submission.Grade = grade;
                 submission.Feedback = feedback;
                 await _context.SaveChangesAsync();
-                TempData["Success"] = "✅ Đã lưu điểm và nhận xét thành công!";
+                TempData["Success"] = "âœ… ÄÃ£ lÆ°u Ä‘iá»ƒm vÃ  nháº­n xÃ©t thÃ nh cÃ´ng!";
             }
 
             return RedirectToAction(nameof(Submissions), new { id = submission?.AssignmentID });
         }
 
-        // GET: InstructorDashboard/IncomeReport (I08)
         public async Task<IActionResult> IncomeReport()
         {
             var instructorId = await GetCurrentInstructorId();
             if (instructorId == null) return NotFound("Instructor profile not found.");
 
-            // Calculate income based on completed orders for courses assigned to this instructor
             var assignments = await _context.CourseAssignments
                 .Include(ca => ca.Course)
                 .ThenInclude(c => c.Orders)
                 .Where(ca => ca.InstructorID == instructorId && ca.Status == AssignmentStatus.Accepted)
                 .ToListAsync();
 
-            // Lấy tên giảng viên
             var userEmail = User.Identity?.Name;
             var instructor = await _context.Users
                 .FirstOrDefaultAsync(u => u.Email == userEmail);
@@ -140,7 +131,6 @@ namespace SmartTutor.Controllers.Instructor
             }
             incomeDetails = incomeDetails.OrderByDescending(x => x.Earnings).ToList();
 
-            // Data cho biểu đồ (top 6 khóa doanh thu cao nhất)
             var chartLabels = incomeDetails.Take(6).Select(x =>
                 x.CourseName.Length > 18 ? x.CourseName.Substring(0, 18) + "..." : x.CourseName).ToList();
             var chartData = incomeDetails.Take(6).Select(x => x.Earnings).ToList();
@@ -149,12 +139,50 @@ namespace SmartTutor.Controllers.Instructor
             ViewBag.TotalIncome = totalIncome;
             ViewBag.TotalStudents = totalStudents;
             ViewBag.TotalCourses = assignments.Count;
-            ViewBag.InstructorName = instructor?.FullName ?? "Giảng viên";
+            ViewBag.InstructorName = instructor?.FullName ?? "Giáº£ng viÃªn";
             ViewBag.MaxEarning = maxEarning;
             ViewBag.ChartLabels = System.Text.Json.JsonSerializer.Serialize(chartLabels);
             ViewBag.ChartData = System.Text.Json.JsonSerializer.Serialize(chartData);
 
             return View(incomeDetails);
+        }
+        [HttpGet]
+        public async Task<IActionResult> GetInstructorRevenueGraph(System.DateTime? startDate, System.DateTime? endDate)
+        {
+            var instructorId = await GetCurrentInstructorId();
+            if (instructorId == null) return Unauthorized();
+
+            var start = startDate ?? new System.DateTime(System.DateTime.Now.Year, System.DateTime.Now.Month, 1);
+            var end = endDate ?? System.DateTime.Now;
+
+            var assignedCourses = await _context.CourseAssignments
+                .Where(ca => ca.InstructorID == instructorId && ca.Status == AssignmentStatus.Accepted)
+                .ToDictionaryAsync(ca => ca.CourseID, ca => ca.CommissionRate);
+
+            var courseIds = assignedCourses.Keys.ToList();
+
+            if (!courseIds.Any())
+            {
+                return Json(new string[] { });
+            }
+
+            var matchingOrders = await _context.Orders
+                .Where(o => o.PaymentStatus == PaymentStatus.Completed
+                    && o.OrderDate >= start && o.OrderDate <= end
+                    && courseIds.Contains(o.CourseID))
+                .ToListAsync();
+
+            var dailyRevenue = matchingOrders
+                .GroupBy(o => o.OrderDate.Date)
+                .Select(g => new 
+                { 
+                    Date = g.Key, 
+                    Revenue = g.Sum(o => o.TotalPrice * (assignedCourses[o.CourseID] / 100m)) 
+                })
+                .OrderBy(x => x.Date)
+                .ToList();
+
+            return Json(dailyRevenue.Select(d => new { date = d.Date.ToString("dd/MM/yyyy"), revenue = d.Revenue }));
         }
     }
 }

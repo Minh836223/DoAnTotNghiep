@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +30,6 @@ namespace SmartTutor.Controllers.Student
             return int.Parse(userIdStr ?? "0");
         }
 
-        // GET: Student/Checkout/5 (S05)
         public async Task<IActionResult> Checkout(int courseId)
         {
             var course = await _context.Courses.FindAsync(courseId);
@@ -38,7 +37,6 @@ namespace SmartTutor.Controllers.Student
 
             var studentId = GetCurrentUserId();
             
-            // Check if already ordered
             var existingOrder = await _context.Orders
                 .FirstOrDefaultAsync(o => o.StudentID == studentId && o.CourseID == courseId);
 
@@ -46,26 +44,24 @@ namespace SmartTutor.Controllers.Student
             {
                 if (existingOrder.PaymentStatus == PaymentStatus.Completed)
                 {
-                    TempData["Message"] = "Bạn đã sở hữu khóa học này.";
+                    TempData["Message"] = "Báº¡n Ä‘Ã£ sá»Ÿ há»¯u khÃ³a há»c nÃ y.";
                     return RedirectToAction(nameof(MyLearning));
                 }
 
-                // Nếu đã có đơn hàng chưa thanh toán, vẫn cho phép xem tiếp trang xác nhận
                 var existingSettings = await _context.SystemSettings.ToDictionaryAsync(s => s.Key, s => s.Value);
-                ViewBag.BankName = existingSettings.ContainsKey("BankName") ? existingSettings["BankName"] : "Chưa cấu hình";
-                ViewBag.BankAccountNumber = existingSettings.ContainsKey("BankAccountNumber") ? existingSettings["BankAccountNumber"] : "Chưa cấu hình";
-                ViewBag.BankAccountHolder = existingSettings.ContainsKey("BankAccountHolder") ? existingSettings["BankAccountHolder"] : "Chưa cấu hình";
+                ViewBag.BankName = existingSettings.ContainsKey("BankName") ? existingSettings["BankName"] : "ChÆ°a cáº¥u hÃ¬nh";
+                ViewBag.BankAccountNumber = existingSettings.ContainsKey("BankAccountNumber") ? existingSettings["BankAccountNumber"] : "ChÆ°a cáº¥u hÃ¬nh";
+                ViewBag.BankAccountHolder = existingSettings.ContainsKey("BankAccountHolder") ? existingSettings["BankAccountHolder"] : "ChÆ°a cáº¥u hÃ¬nh";
 
                 return View("CheckoutConfirm", existingOrder);
             }
 
-            // KIỂM TRA SĨ SỐ TRƯỚC KHI TẠO ĐƠN HÀNG MỚI
             var currentEnrollmentCount = await _context.Enrollments
                 .CountAsync(e => e.CourseID == courseId && e.Status == EnrollmentStatus.Active);
             
             if (currentEnrollmentCount >= course.MaxStudents)
             {
-                TempData["ErrorMsg"] = $"Rất tiếc! Khóa học này đã đạt giới hạn tối đa ({course.MaxStudents}) học viên. Vui lòng chọn khóa học khác.";
+                TempData["ErrorMsg"] = $"Ráº¥t tiáº¿c! KhÃ³a há»c nÃ y Ä‘Ã£ Ä‘áº¡t giá»›i háº¡n tá»‘i Ä‘a ({course.MaxStudents}) há»c viÃªn. Vui lÃ²ng chá»n khÃ³a há»c khÃ¡c.";
                 return RedirectToAction("CourseDetails", "Home", new { id = courseId });
             }
 
@@ -80,16 +76,14 @@ namespace SmartTutor.Controllers.Student
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
 
-            // Lấy thông tin ngân hàng từ cấu hình hệ thống
             var settings = await _context.SystemSettings.ToDictionaryAsync(s => s.Key, s => s.Value);
-            ViewBag.BankName = settings.ContainsKey("BankName") ? settings["BankName"] : "Chưa cấu hình";
-            ViewBag.BankAccountNumber = settings.ContainsKey("BankAccountNumber") ? settings["BankAccountNumber"] : "Chưa cấu hình";
-            ViewBag.BankAccountHolder = settings.ContainsKey("BankAccountHolder") ? settings["BankAccountHolder"] : "Chưa cấu hình";
+            ViewBag.BankName = settings.ContainsKey("BankName") ? settings["BankName"] : "ChÆ°a cáº¥u hÃ¬nh";
+            ViewBag.BankAccountNumber = settings.ContainsKey("BankAccountNumber") ? settings["BankAccountNumber"] : "ChÆ°a cáº¥u hÃ¬nh";
+            ViewBag.BankAccountHolder = settings.ContainsKey("BankAccountHolder") ? settings["BankAccountHolder"] : "ChÆ°a cáº¥u hÃ¬nh";
 
             return View("CheckoutConfirm", order);
         }
 
-        // POST: Student/ConfirmPayment — Học viên xác nhận đã chuyển khoản
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ConfirmPayment(int orderId)
@@ -102,22 +96,19 @@ namespace SmartTutor.Controllers.Student
 
             if (order.PaymentStatus != PaymentStatus.Completed)
             {
-                // Đánh dấu là Partial để chờ Admin duyệt
                 order.PaymentStatus = PaymentStatus.Partial;
                 await _context.SaveChangesAsync();
-                TempData["SuccessMsg"] = "Cảm ơn! Chúng tôi đã ghi nhận yêu cầu xác nhận thanh toán của bạn. Admin sẽ kiểm tra trong thời gian sớm nhất.";
+                TempData["SuccessMsg"] = "Cáº£m Æ¡n! ChÃºng tÃ´i Ä‘Ã£ ghi nháº­n yÃªu cáº§u xÃ¡c nháº­n thanh toÃ¡n cá»§a báº¡n. Admin sáº½ kiá»ƒm tra trong thá»i gian sá»›m nháº¥t.";
             }
 
-            // Lấy thông tin ngân hàng từ cấu hình hệ thống
             var settings = await _context.SystemSettings.ToDictionaryAsync(s => s.Key, s => s.Value);
-            ViewBag.BankName = settings.ContainsKey("BankName") ? settings["BankName"] : "Chưa cấu hình";
-            ViewBag.BankAccountNumber = settings.ContainsKey("BankAccountNumber") ? settings["BankAccountNumber"] : "Chưa cấu hình";
-            ViewBag.BankAccountHolder = settings.ContainsKey("BankAccountHolder") ? settings["BankAccountHolder"] : "Chưa cấu hình";
+            ViewBag.BankName = settings.ContainsKey("BankName") ? settings["BankName"] : "ChÆ°a cáº¥u hÃ¬nh";
+            ViewBag.BankAccountNumber = settings.ContainsKey("BankAccountNumber") ? settings["BankAccountNumber"] : "ChÆ°a cáº¥u hÃ¬nh";
+            ViewBag.BankAccountHolder = settings.ContainsKey("BankAccountHolder") ? settings["BankAccountHolder"] : "ChÆ°a cáº¥u hÃ¬nh";
 
             return View("CheckoutConfirm", order);
         }
 
-        // GET: Student/MyLearning (S09)
         public async Task<IActionResult> MyLearning()
         {
             var studentId = GetCurrentUserId();
@@ -152,13 +143,11 @@ namespace SmartTutor.Controllers.Student
             }
             ViewBag.CourseProgress = courseProgressDict;
 
-            // Fetch AI Recommendations based on student's history
             ViewBag.Recommendations = await _recommendationService.GetRecommendationsForStudentAsync(studentId);
 
             return View(enrollments);
         }
 
-        // GET: Student/Study/5 (S10, S11: View Lesson & Materials)
         public async Task<IActionResult> Study(int id, int? lessonId)
         {
             var studentId = GetCurrentUserId();
@@ -184,7 +173,6 @@ namespace SmartTutor.Controllers.Student
 
             ViewBag.CurrentLesson = currentLesson;
 
-            // Kiểm tra trạng thái nợ để giới hạn quyền học thử (Khóa từ bài 3 trở đi)
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.StudentID == studentId && o.CourseID == id);
             ViewBag.IsLocked = false;
             if (order != null && order.PaidAmount < order.TotalPrice)
@@ -199,24 +187,34 @@ namespace SmartTutor.Controllers.Student
             
             if (currentLesson != null)
             {
-                // Fetch student's submissions for assignments in this lesson
                 var assignmentIds = currentLesson.StudentAssignments.Select(sa => sa.AssignmentID).ToList();
                 var submissions = await _context.Submissions
                     .Where(s => s.StudentID == studentId && assignmentIds.Contains(s.AssignmentID))
                     .ToListAsync();
                 ViewBag.Submissions = submissions;
+
+                var quizAssignments = currentLesson.StudentAssignments
+                    .Where(sa => sa.Type == AssignmentType.Quiz).ToList();
+                if (quizAssignments.Any())
+                {
+                    bool allQuizzesPassed = quizAssignments.All(qa =>
+                        submissions.Any(s => s.AssignmentID == qa.AssignmentID && s.Grade == 10));
+                    ViewBag.CanComplete = allQuizzesPassed;
+                }
+                else
+                {
+                    ViewBag.CanComplete = true; // KhÃ´ng cÃ³ quiz â†’ tá»± do Ä‘iá»ƒm danh
+                }
             }
 
             var completions = await _context.LessonCompletions.Where(c => c.StudentID == studentId && lessons.Select(l => l.LessonID).Contains(c.LessonID)).ToListAsync();
             ViewBag.Completions = completions.Select(c => c.LessonID).ToList();
 
-            // Tính toán tiến độ % để hiển thị khung Review (>= 50%)
             int totalItems = lessons.Count;
             int completedItems = completions.Count;
             double progress = totalItems > 0 ? (double)completedItems / totalItems * 100 : 0;
             ViewBag.Progress = progress;
 
-            // Kiểm tra xem đã đánh giá chưa
             var existingReview = await _context.CourseReviews.FirstOrDefaultAsync(r => r.StudentID == studentId && r.CourseID == id);
             ViewBag.ExistingReview = existingReview;
 
@@ -236,13 +234,33 @@ namespace SmartTutor.Controllers.Student
             }
             else
             {
+                var quizAssignments = await _context.StudentAssignments
+                    .Where(sa => sa.LessonID == lessonId && sa.Type == AssignmentType.Quiz)
+                    .Select(sa => sa.AssignmentID)
+                    .ToListAsync();
+
+                if (quizAssignments.Any())
+                {
+                    var allPassed = await _context.Submissions
+                        .Where(s => s.StudentID == studentId && quizAssignments.Contains(s.AssignmentID))
+                        .AllAsync(s => s.Grade == 10);
+
+                    var submittedCount = await _context.Submissions
+                        .CountAsync(s => s.StudentID == studentId && quizAssignments.Contains(s.AssignmentID));
+
+                    if (submittedCount < quizAssignments.Count || !allPassed)
+                    {
+                        TempData["ErrorMsg"] = "Báº¡n cáº§n Ä‘áº¡t Ä‘iá»ƒm tá»‘i Ä‘a (10/10) táº¥t cáº£ bÃ i tráº¯c nghiá»‡m trÆ°á»›c khi Ä‘iá»ƒm danh hoÃ n thÃ nh bÃ i há»c.";
+                        return RedirectToAction(nameof(Study), new { id = courseId, lessonId = lessonId });
+                    }
+                }
+
                 _context.LessonCompletions.Add(new LessonCompletion { StudentID = studentId, LessonID = lessonId, CompletedAt = DateTime.Now });
             }
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Study), new { id = courseId, lessonId = lessonId });
         }
 
-        // POST: Student/SubmitAssignment (S12)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubmitAssignment(int assignmentId, int courseId, int lessonId, IFormFile file, string submittedLink)
@@ -271,7 +289,6 @@ namespace SmartTutor.Controllers.Student
 
             if (!string.IsNullOrEmpty(filePathToSave))
             {
-                // Check if updating existing submission
                 var existingSubmission = await _context.Submissions
                     .FirstOrDefaultAsync(s => s.StudentID == studentId && s.AssignmentID == assignmentId);
 
@@ -295,17 +312,16 @@ namespace SmartTutor.Controllers.Student
                 }
                 
                 await _context.SaveChangesAsync();
-                TempData["SuccessMsg"] = "Nộp bài thành công!";
+                TempData["SuccessMsg"] = "Ná»™p bÃ i thÃ nh cÃ´ng!";
             }
             else
             {
-                TempData["ErrorMsg"] = "Vui lòng đính kèm file hoặc nhập đường dẫn nộp bài!";
+                TempData["ErrorMsg"] = "Vui lÃ²ng Ä‘Ã­nh kÃ¨m file hoáº·c nháº­p Ä‘Æ°á»ng dáº«n ná»™p bÃ i!";
             }
 
             return RedirectToAction(nameof(Study), new { id = courseId, lessonId = lessonId });
         }
         
-        // GET: Student/TakeQuiz
         public async Task<IActionResult> TakeQuiz(int assignmentId, int courseId, int lessonId)
         {
             var studentId = GetCurrentUserId();
@@ -330,7 +346,6 @@ namespace SmartTutor.Controllers.Student
             return View(assignment);
         }
 
-        // POST: Student/SubmitQuiz
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubmitQuiz(int assignmentId, int courseId, int lessonId, IFormCollection form)
@@ -386,7 +401,7 @@ namespace SmartTutor.Controllers.Student
             {
                 submission.SubmissionDate = DateTime.Now;
                 submission.Grade = grade;
-                submission.FilePath = "Hệ thống tự động chấm trắc nghiệm";
+                submission.FilePath = "Há»‡ thá»‘ng tá»± Ä‘á»™ng cháº¥m tráº¯c nghiá»‡m";
             }
             else
             {
@@ -396,18 +411,17 @@ namespace SmartTutor.Controllers.Student
                     StudentID = studentId,
                     SubmissionDate = DateTime.Now,
                     Grade = grade,
-                    FilePath = "Hệ thống tự động chấm trắc nghiệm"
+                    FilePath = "Há»‡ thá»‘ng tá»± Ä‘á»™ng cháº¥m tráº¯c nghiá»‡m"
                 };
                 _context.Submissions.Add(submission);
             }
 
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMsg"] = $"Nộp bài trắc nghiệm thành công! Điểm số: {Math.Round(grade, 2)}/10.";
+            TempData["SuccessMsg"] = $"Ná»™p bÃ i tráº¯c nghiá»‡m thÃ nh cÃ´ng! Äiá»ƒm sá»‘: {Math.Round(grade, 2)}/10.";
             return RedirectToAction(nameof(Study), new { id = courseId, lessonId = lessonId });
         }
         
-        // GET: Student/Profile (S06)
         public async Task<IActionResult> Profile()
         {
             var studentId = GetCurrentUserId();
@@ -415,7 +429,6 @@ namespace SmartTutor.Controllers.Student
             return View(user);
         }
 
-        // POST: Student/UpdateProfile
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateProfile([Bind("UserID,FullName,Phone,Bio,Age,Occupation")] User model)
@@ -432,7 +445,7 @@ namespace SmartTutor.Controllers.Student
                 user.Age = model.Age;
                 user.Occupation = model.Occupation;
                 await _context.SaveChangesAsync();
-                TempData["SuccessMsg"] = "Cập nhật hồ sơ thành công!";
+                TempData["SuccessMsg"] = "Cáº­p nháº­t há»“ sÆ¡ thÃ nh cÃ´ng!";
             }
             return RedirectToAction(nameof(Profile));
         }
@@ -463,12 +476,12 @@ namespace SmartTutor.Controllers.Student
                 review.Rating = rating;
                 review.Comment = comment;
                 review.CreatedAt = DateTime.Now;
-                review.IsVisible = false; // Luôn ẩn khi có thay đổi để chờ duyệt lại
+                review.IsVisible = false; // LuÃ´n áº©n khi cÃ³ thay Ä‘á»•i Ä‘á»ƒ chá» duyá»‡t láº¡i
                 _context.CourseReviews.Update(review);
             }
 
             await _context.SaveChangesAsync();
-            TempData["SuccessMsg"] = "Cảm ơn bạn đã gửi đánh giá cho khóa học!";
+            TempData["SuccessMsg"] = "Cáº£m Æ¡n báº¡n Ä‘Ã£ gá»­i Ä‘Ã¡nh giÃ¡ cho khÃ³a há»c!";
 
             if (fromPage == "MyReviews")
             {
@@ -478,7 +491,6 @@ namespace SmartTutor.Controllers.Student
             return RedirectToAction(nameof(Study), new { id = courseId });
         }
 
-        // POST: Student/DeleteReview/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteReview(int id)
@@ -492,16 +504,14 @@ namespace SmartTutor.Controllers.Student
             _context.CourseReviews.Remove(review);
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMsg"] = "Đã xóa đánh giá của bạn thành công.";
+            TempData["SuccessMsg"] = "ÄÃ£ xÃ³a Ä‘Ã¡nh giÃ¡ cá»§a báº¡n thÃ nh cÃ´ng.";
             return RedirectToAction(nameof(MyReviews));
         }
-        // GET: Student/MyReviews (Chức năng quản lý đánh giá độc lập)
         public async Task<IActionResult> MyReviews()
         {
             var studentId = int.Parse(User.FindFirst("UserId")?.Value ?? "0");
             if (studentId == 0) return RedirectToAction("Login", "Account");
 
-            // Lấy danh sách đăng ký kèm thông tin khóa học và các đánh giá (nếu có)
             var enrollments = await _context.Enrollments
                 .Include(e => e.Course)
                     .ThenInclude(c => c.CourseReviews)
@@ -510,7 +520,6 @@ namespace SmartTutor.Controllers.Student
                 .Where(e => e.StudentID == studentId)
                 .ToListAsync();
 
-            // Tính toán tiến độ cho từng khóa học
             var lessonCompletions = await _context.LessonCompletions
                 .Where(lc => lc.StudentID == studentId)
                 .ToListAsync();

@@ -1,4 +1,4 @@
-using MailKit.Net.Smtp;
+﻿using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,7 +30,6 @@ namespace SmartTutor.Services
             int port = int.Parse(_config["EmailSettings:Port"] ?? "587");
             string senderName = _config["EmailSettings:SenderName"] ?? "SmartTutor System";
 
-            // Tạo scope để truy cập Database
             using (var scope = _scopeFactory.CreateScope())
             {
                 var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -42,7 +41,6 @@ namespace SmartTutor.Services
 
             if (string.IsNullOrEmpty(senderEmail) || string.IsNullOrEmpty(password) || senderEmail == "SENDER_EMAIL")
             {
-                // Nếu chưa cấu hình email, log ra console để debug thay vì lỗi sập app
                 Console.WriteLine("Warning: EmailSettings are missing. Skipping email sending.");
                 return;
             }
@@ -68,7 +66,6 @@ namespace SmartTutor.Services
             }
             catch (Exception ex)
             {
-                // Log lỗi ra console nếu gửi mail thất bại
                 Console.WriteLine($"Error sending email: {ex.Message}");
             }
         }

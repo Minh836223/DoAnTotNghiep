@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartTutor.Data;
@@ -17,19 +17,16 @@ namespace SmartTutor.Controllers.Admin
             _context = context;
         }
 
-        // GET: Categories
         public async Task<IActionResult> Index()
         {
             return View(await _context.Categories.ToListAsync());
         }
 
-        // GET: Categories/Create
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: Categories/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("CategoryID,CategoryName,Description")] Category category)
@@ -44,13 +41,12 @@ namespace SmartTutor.Controllers.Admin
 
                 _context.Add(category);
                 await _context.SaveChangesAsync();
-                TempData["Success"] = "Thêm danh mục mới thành công!";
+                TempData["Success"] = "ThÃªm danh má»¥c má»›i thÃ nh cÃ´ng!";
                 return RedirectToAction(nameof(Index));
             }
             return View(category);
         }
 
-        // GET: Categories/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -66,7 +62,6 @@ namespace SmartTutor.Controllers.Admin
             return View(category);
         }
 
-        // POST: Categories/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("CategoryID,CategoryName,Description")] Category category)
@@ -88,7 +83,7 @@ namespace SmartTutor.Controllers.Admin
 
                     _context.Update(category);
                     await _context.SaveChangesAsync();
-                    TempData["Success"] = "Cập nhật danh mục thành công!";
+                    TempData["Success"] = "Cáº­p nháº­t danh má»¥c thÃ nh cÃ´ng!";
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -106,7 +101,6 @@ namespace SmartTutor.Controllers.Admin
             return View(category);
         }
 
-        // POST: Categories/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -118,7 +112,7 @@ namespace SmartTutor.Controllers.Admin
             }
 
             await _context.SaveChangesAsync();
-            TempData["Success"] = "Đã xóa danh mục thành công!";
+            TempData["Success"] = "ÄÃ£ xÃ³a danh má»¥c thÃ nh cÃ´ng!";
             return RedirectToAction(nameof(Index));
         }
 

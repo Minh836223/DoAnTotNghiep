@@ -1,9 +1,10 @@
 @model SmartTutor.Models.Course
 @{ ViewData["Title"] = "Chi tiết Khóa học"; }
 
-<div class="row mt-4">
+<div class="container py-4 px-4 px-lg-5 mx-auto" style="max-width: 1200px;">
+<div class="row mt-2 gx-5">
     <!-- Thông tin chi tiết -->
-    <div class="col-md-8">
+    <div class="col-md-8 ps-md-4">
         <nav aria-label="breadcrumb" class="mb-4">
             <ol class="breadcrumb bg-white p-2 rounded shadow-sm border-0">
                 <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Trang chủ</a></li>
@@ -365,6 +366,7 @@
         }
     </div>
 }
+</div> <!-- /.container -->
 
 <style>
     .bg-light-soft { background-color: #f8fafc; }

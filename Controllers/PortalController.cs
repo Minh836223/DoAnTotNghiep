@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,8 +11,8 @@ using System.Threading.Tasks;
 namespace SmartTutor.Controllers
 {
     /// <summary>
-    /// Cổng đăng nhập nội bộ dành riêng cho Admin và Giảng viên.
-    /// Không cho phép đăng ký tự do. Chỉ account Admin/Instructor mới được lọt vào.
+    /// Cá»•ng Ä‘Äƒng nháº­p ná»™i bá»™ dÃ nh riÃªng cho Admin vÃ  Giáº£ng viÃªn.
+    /// KhÃ´ng cho phÃ©p Ä‘Äƒng kÃ½ tá»± do. Chá»‰ account Admin/Instructor má»›i Ä‘Æ°á»£c lá»t vÃ o.
     /// </summary>
     public class PortalController : Controller
     {
@@ -23,7 +23,6 @@ namespace SmartTutor.Controllers
             _context = context;
         }
 
-        // GET: /Portal/Login
         [HttpGet]
         public async Task<IActionResult> Login(string? returnUrl = null)
         {
@@ -32,7 +31,6 @@ namespace SmartTutor.Controllers
                 if (User.IsInRole("Admin") || User.IsInRole("Instructor"))
                     return RedirectToPortalHome();
                 
-                // Nếu là Học viên thì đăng xuất để hiện form Admin
                 await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             }
 
@@ -40,7 +38,6 @@ namespace SmartTutor.Controllers
             return View();
         }
 
-        // POST: /Portal/Login
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
@@ -51,17 +48,15 @@ namespace SmartTutor.Controllers
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == model.Email);
 
-            // Kiểm tra mật khẩu
             if (user == null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
             {
-                ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không đúng.");
+                ModelState.AddModelError(string.Empty, "Email hoáº·c máº­t kháº©u khÃ´ng Ä‘Ãºng.");
                 return View(model);
             }
 
-            // Chặn: Chỉ Admin và Instructor mới được dùng cổng này
             if (user.Role != UserRole.Admin && user.Role != UserRole.Instructor)
             {
-                ModelState.AddModelError(string.Empty, "Tài khoản của bạn không có quyền truy cập vào cổng quản trị.");
+                ModelState.AddModelError(string.Empty, "TÃ i khoáº£n cá»§a báº¡n khÃ´ng cÃ³ quyá»n truy cáº­p vÃ o cá»•ng quáº£n trá»‹.");
                 return View(model);
             }
 
@@ -85,7 +80,6 @@ namespace SmartTutor.Controllers
                 new ClaimsPrincipal(claimsIdentity),
                 authProperties);
 
-            // Dội thẳng vào Dashboard tương ứng
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return LocalRedirect(returnUrl);
 
@@ -97,7 +91,6 @@ namespace SmartTutor.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        // POST: /Portal/Logout
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
@@ -106,7 +99,6 @@ namespace SmartTutor.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        // Helper: Điều hướng về Dashboard đúng theo vai trò
         private IActionResult RedirectToPortalHome()
         {
             if (User.IsInRole("Admin"))
@@ -116,11 +108,9 @@ namespace SmartTutor.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        // GET: /Portal/ForgotPassword
         [HttpGet]
         public IActionResult ForgotPassword() => View();
 
-        // POST: /Portal/ForgotPassword
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ForgotPassword(string email)
@@ -129,7 +119,7 @@ namespace SmartTutor.Controllers
                 && (u.Role == UserRole.Admin || u.Role == UserRole.Instructor));
             if (user == null)
             {
-                ViewBag.Message = "Nếu email tồn tại trong hệ thống, link đặt lại mật khẩu đã được tạo.";
+                ViewBag.Message = "Náº¿u email tá»“n táº¡i trong há»‡ thá»‘ng, link Ä‘áº·t láº¡i máº­t kháº©u Ä‘Ã£ Ä‘Æ°á»£c táº¡o.";
                 return View();
             }
 
@@ -139,25 +129,23 @@ namespace SmartTutor.Controllers
 
             var resetLink = Url.Action("ResetPassword", "Portal", new { token = user.PasswordResetToken }, Request.Scheme);
             ViewBag.ResetLink = resetLink;
-            ViewBag.Message = "Link đặt lại mật khẩu (demo):";
+            ViewBag.Message = "Link Ä‘áº·t láº¡i máº­t kháº©u (demo):";
             return View();
         }
 
-        // GET: /Portal/ResetPassword
         [HttpGet]
         public async Task<IActionResult> ResetPassword(string token)
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.PasswordResetToken == token && u.PasswordResetTokenExpiry > DateTime.Now);
             if (user == null)
             {
-                ViewBag.Error = "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.";
+                ViewBag.Error = "Link Ä‘áº·t láº¡i máº­t kháº©u khÃ´ng há»£p lá»‡ hoáº·c Ä‘Ã£ háº¿t háº¡n.";
                 return View();
             }
             ViewBag.Token = token;
             return View();
         }
 
-        // POST: /Portal/ResetPassword
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResetPassword(string token, string newPassword, string confirmPassword)
@@ -165,14 +153,14 @@ namespace SmartTutor.Controllers
             if (newPassword != confirmPassword)
             {
                 ViewBag.Token = token;
-                ViewBag.Error = "Mật khẩu xác nhận không khớp.";
+                ViewBag.Error = "Máº­t kháº©u xÃ¡c nháº­n khÃ´ng khá»›p.";
                 return View();
             }
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.PasswordResetToken == token && u.PasswordResetTokenExpiry > DateTime.Now);
             if (user == null)
             {
-                ViewBag.Error = "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.";
+                ViewBag.Error = "Link Ä‘áº·t láº¡i máº­t kháº©u khÃ´ng há»£p lá»‡ hoáº·c Ä‘Ã£ háº¿t háº¡n.";
                 return View();
             }
 
@@ -181,7 +169,7 @@ namespace SmartTutor.Controllers
             user.PasswordResetTokenExpiry = null;
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Đặt lại mật khẩu thành công! Vui lòng đăng nhập.";
+            TempData["Success"] = "Äáº·t láº¡i máº­t kháº©u thÃ nh cÃ´ng! Vui lÃ²ng Ä‘Äƒng nháº­p.";
             return RedirectToAction(nameof(Login));
         }
     }

@@ -1,0 +1,151 @@
+@model IEnumerable<SmartTutor.Models.Lesson>
+@{ ViewData["Title"] = "Lịch giảng dạy"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark m-0">
+        <i class="bi bi-calendar-event text-primary me-2"></i>Lịch giảng dạy
+    </h2>
+    <span class="text-muted small">Tổng: <strong>@Model.Count()</strong> buổi học</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+            <h5 class="mt-3 text-muted">Chưa có lịch giảng dạy nào</h5>
+            <p class="text-muted">Các bài học cần được thiết lập ngày học (LessonDate) để hiển thị ở đây.</p>
+        </div>
+    </div>
+}
+else
+{
+    var now = DateTime.Now;
+    var upcoming = Model.Where(l => l.LessonDate >= now.Date).ToList();
+    var past = Model.Where(l => l.LessonDate < now.Date).ToList();
+
+    // Phát hiện trùng lịch chính xác đến phút (cùng LessonDate)
+    var conflictDates = Model.Where(l => l.LessonDate.HasValue)
+        .GroupBy(l => l.LessonDate!.Value)
+        .Where(g => g.Count() > 1)
+        .Select(g => g.Key)
+        .ToHashSet();
+
+    <!-- Buổi học sắp tới -->
+    @if (upcoming.Any())
+    {
+        <h5 class="fw-bold mb-3 border-start border-4 border-success ps-2">
+            <i class="bi bi-clock-history me-1 text-success"></i>Sắp tới <span class="badge bg-success rounded-pill ms-2">@upcoming.Count</span>
+        </h5>
+        <div class="row g-3 mb-4">
+            @foreach (var lesson in upcoming)
+            {
+                var isToday = lesson.LessonDate?.Date == now.Date;
+                var isConflict = lesson.LessonDate.HasValue && conflictDates.Contains(lesson.LessonDate.Value);
+                var cardBorder = isConflict ? "border-start border-4 border-danger" : (isToday ? "border-start border-4 border-warning" : "");
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 @cardBorder">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge @(isToday ? "bg-warning text-dark" : "bg-primary") rounded-pill px-3 py-2">
+                                    <i class="bi bi-calendar3 me-1"></i>@lesson.LessonDate?.ToString("HH:mm - dd/MM/yyyy")
+                                </span>
+                                @if (isConflict)
+                                {
+                                    <span class="badge bg-danger rounded-pill"><i class="bi bi-exclamation-triangle-fill me-1"></i>Trùng lịch</span>
+                                }
+                                else if (isToday)
+                                {
+                                    <span class="badge bg-danger rounded-pill animate-pulse">Hôm nay</span>
+                                }
+                            </div>
+                            <h6 class="fw-bold mt-2 mb-1 text-dark">@lesson.Title</h6>
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-book me-1"></i>@lesson.Course?.CourseName
+                            </p>
+                            @if (!string.IsNullOrEmpty(lesson.MeetingLink))
+                            {
+                                <a href="@lesson.MeetingLink" target="_blank" class="btn btn-sm btn-success w-100 rounded-3">
+                                    <i class="bi bi-camera-video me-1"></i> Vào lớp học trực tuyến
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Chưa có link lớp học</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Buổi học đã qua -->
+    @if (past.Any())
+    {
+        <h5 class="fw-bold mb-3 border-start border-4 border-secondary ps-2">
+            <i class="bi bi-check2-all me-1 text-secondary"></i>Đã hoàn thành <span class="badge bg-secondary rounded-pill ms-2">@past.Count</span>
+        </h5>
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Ngày</th>
+                            <th>Bài học</th>
+                            <th>Khóa học</th>
+                            <th class="text-center">Link ghi hình</th>
+                            <th class="text-center">Link lớp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var lesson in past.OrderByDescending(l => l.LessonDate))
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="badge bg-light text-dark border">@lesson.LessonDate?.ToString("HH:mm - dd/MM/yyyy")</span>
+                                </td>
+                                <td class="fw-medium">@lesson.Title</td>
+                                <td class="text-muted">@lesson.Course?.CourseName</td>
+                                <td class="text-center">
+                                    @if (!string.IsNullOrEmpty(lesson.RecordLink))
+                                    {
+                                        <a href="@lesson.RecordLink" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-3">
+                                            <i class="bi bi-play-circle me-1"></i>Xem lại
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (!string.IsNullOrEmpty(lesson.MeetingLink))
+                                    {
+                                        <a href="@lesson.MeetingLink" target="_blank" class="text-primary small">
+                                            <i class="bi bi-link-45deg"></i>Link
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
+
+<style>
+    .animate-pulse {
+        animation: pulse 1.5s ease-in-out infinite;
+    }
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+</style>

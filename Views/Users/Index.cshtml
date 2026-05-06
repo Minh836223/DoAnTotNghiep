@@ -1,9 +1,9 @@
 @model IEnumerable<SmartTutor.Models.User>
-@{ ViewData["Title"] = "Quản lý Người dùng"; }
+@{ ViewData["Title"] = "Quản lý người dùng"; }
 
 <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-    <h2 class="fw-bold text-primary"><i class="bi bi-people"></i> Danh sách Người dùng</h2>
-    <a asp-action="Create" class="btn btn-primary shadow-sm"><i class="bi bi-plus-circle"></i> Thêm Người dùng</a>
+    <h2 class="fw-bold m-0 text-dark">Danh sách người dùng</h2>
+    <a asp-action="Create" class="btn btn-primary shadow-sm"><i class="bi bi-plus-circle"></i> Thêm người dùng</a>
 </div>
 
 <div class="card shadow-sm border-0 mb-4 bg-light">
@@ -17,7 +17,7 @@
                 </div>
             </div>
             <div class="col-md-4">
-                <label class="form-label text-muted small mb-1">Lọc theo Vai trò</label>
+                <label class="form-label text-muted small mb-1">Lọc theo vai trò</label>
                 <select name="roleFilter" class="form-select">
                     <option value="">-- Tất cả vai trò --</option>
                     <option value="Admin">Admin (Quản trị)</option>

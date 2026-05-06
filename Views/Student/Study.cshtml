@@ -197,7 +197,14 @@
                         <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-center bg-white p-4 rounded-4 shadow-sm border border-light">
                             <div class="d-none d-sm-block">
                                 <h6 class="mb-1 text-dark fw-bold">Xác nhận hoàn thành</h6>
-                                <small class="text-muted">Đừng quên đánh dấu sau khi đã học xong nhé!</small>
+                                @if (ViewBag.CanComplete != true && !completions.Contains(currentLesson.LessonID))
+                                {
+                                    <small class="text-danger"><i class="bi bi-lock-fill me-1"></i>Bạn cần đạt 10/10 bài trắc nghiệm để mở khóa điểm danh.</small>
+                                }
+                                else
+                                {
+                                    <small class="text-muted">Đừng quên đánh dấu sau khi đã học xong nhé!</small>
+                                }
                             </div>
                             <form asp-action="ToggleLessonCompletion" method="post">
                                 <input type="hidden" name="lessonId" value="@currentLesson.LessonID" />
@@ -206,9 +213,13 @@
                                 {
                                     <button type="submit" class="btn btn-success fw-bold rounded-pill px-4 py-2"><i class="bi bi-check-all fs-5 me-2"></i> Đã hoàn thành</button>
                                 }
-                                else
+                                else if (ViewBag.CanComplete == true)
                                 {
                                     <button type="submit" class="btn btn-outline-primary fw-bold rounded-pill px-4 py-2"><i class="bi bi-circle me-2"></i> Chưa hoàn thành</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-secondary fw-bold rounded-pill px-4 py-2 disabled" disabled><i class="bi bi-lock-fill me-2"></i> Chưa đủ điều kiện</button>
                                 }
                             </form>
                         </div>

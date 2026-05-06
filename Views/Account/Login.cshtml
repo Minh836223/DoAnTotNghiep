@@ -2,21 +2,11 @@
 @{ ViewData["Title"] = "Đăng nhập"; }
 
 <div class="row justify-content-center align-items-center mt-5 mb-5">
-    <div class="col-md-9 col-lg-8">
+    <div class="col-md-6 col-lg-5">
         <div class="card shadow-lg border-0 overflow-hidden rounded-4">
             <div class="row g-0">
-                <!-- Cột trái: Brand / Visual -->
-                <div class="col-md-5 d-none d-md-flex flex-column justify-content-center p-5 text-white" 
-                     style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%);">
-                    <div class="mb-4">
-                        <i class="bi bi-mortarboard-fill display-2 text-primary" style="filter: drop-shadow(0 0 10px rgba(99,102,241,0.5));"></i>
-                    </div>
-                    <h2 class="fw-bold mb-3">Chào mừng bạn quay trở lại!</h2>
-                    <p class="opacity-75 lead fs-6">Bắt đầu hành trình chinh phục kiến thức mới cùng SmartTutor ngay hôm nay.</p>
-                </div>
-
-                <!-- Cột phải: Form đăng nhập -->
-                <div class="col-md-7 bg-white p-5">
+                <!-- Cột Form đăng nhập -->
+                <div class="col-12 bg-white p-5">
                     <div class="text-center mb-4">
                         <h3 class="fw-bold text-dark">Đăng nhập tài khoản</h3>
                         <p class="text-muted small">Vui lòng điền thông tin để truy cập khóa học</p>
@@ -29,35 +19,26 @@
                         }
 
                         <div class="form-group mb-3">
-                            <label asp-for="Email" class="form-label small fw-bold text-secondary text-uppercase">Địa chỉ Email</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-0"><i class="bi bi-envelope text-muted"></i></span>
-                                <input asp-for="Email" class="form-control bg-light border-0 py-2" placeholder="name@example.com" />
-                            </div>
-                            <span asp-validation-for="Email" class="text-danger extra-small"></span>
+                            <label asp-for="Email" class="form-label small fw-bold text-secondary text-uppercase mb-1">Địa chỉ Email</label>
+                            <input asp-for="Email" class="form-control bg-light custom-input" placeholder="name@example.com" />
+                            <span asp-validation-for="Email" class="text-danger extra-small mt-1 d-block"></span>
                         </div>
 
                         <div class="form-group mb-4">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <label asp-for="Password" class="form-label small fw-bold text-secondary text-uppercase">Mật khẩu</label>
-                                <a href="#" class="extra-small text-decoration-none">Quên mật khẩu?</a>
-                            </div>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-0"><i class="bi bi-lock text-muted"></i></span>
-                                <input asp-for="Password" type="password" class="form-control bg-light border-0 py-2" placeholder="••••••••" />
-                            </div>
-                            <span asp-validation-for="Password" class="text-danger extra-small"></span>
+                            <label asp-for="Password" class="form-label small fw-bold text-secondary text-uppercase mb-1">Mật khẩu</label>
+                            <input asp-for="Password" type="password" class="form-control bg-light custom-input" placeholder="••••••••" />
+                            <span asp-validation-for="Password" class="text-danger extra-small mt-1 d-block"></span>
                         </div>
 
                         <div class="d-grid mb-4">
                             <button type="submit" class="btn btn-primary py-2 fw-bold shadow-sm">
-                                <i class="bi bi-box-arrow-in-right me-2"></i> Đăng nhập ngay
+                                Đăng nhập ngay
                             </button>
                         </div>
 
                         <div class="text-center">
                             <span class="text-muted small">Bạn chưa có tài khoản? </span>
-                            <a asp-action="Register" class="small fw-bold text-decoration-none">Đăng ký thành viên</a>
+                            <a asp-action="Register" class="small fw-bold text-decoration-none">Đăng ký ngay</a>
                         </div>
                     </form>
                 </div>
@@ -71,6 +52,22 @@
         </div>
     </div>
 </div>
+
+<style>
+    .extra-small { font-size: 0.75rem; }
+    .bg-light { background-color: #f8fafc !important; }
+    .custom-input {
+        border: 1px solid transparent !important;
+        padding: 0.6rem 1rem !important;
+        border-radius: 0.5rem !important;
+        transition: all 0.2s ease;
+    }
+    .custom-input:focus {
+        background-color: #fff !important;
+        border: 1px solid #4f46e5 !important;
+        box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.1) !important;
+    }
+</style>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

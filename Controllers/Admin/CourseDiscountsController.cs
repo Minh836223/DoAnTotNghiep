@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +19,6 @@ namespace SmartTutor.Controllers.Admin
             _context = context;
         }
 
-        // GET: CourseDiscounts
         public async Task<IActionResult> Index(int? courseId)
         {
             var query = _context.CourseDiscounts.Include(d => d.Course).AsQueryable();
@@ -35,7 +34,6 @@ namespace SmartTutor.Controllers.Admin
             return View(discounts);
         }
 
-        // GET: CourseDiscounts/Create
         public IActionResult Create(int? courseId)
         {
             ViewBag.Categories = new SelectList(_context.Categories, "CategoryID", "CategoryName");
@@ -49,12 +47,10 @@ namespace SmartTutor.Controllers.Admin
             });
         }
 
-        // POST: CourseDiscounts/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(string applyTo, int? categoryId, [Bind("DiscountID,CourseID,DiscountPercent,StartDate,EndDate,Description")] CourseDiscount discount)
         {
-            // Remove navigation properties and conditional fields to ensure validation passes
             ModelState.Remove("Course");
             if (applyTo != "Single")
             {
@@ -63,7 +59,7 @@ namespace SmartTutor.Controllers.Admin
 
             if (discount.EndDate <= discount.StartDate)
             {
-                ModelState.AddModelError("EndDate", "Ngày kết thúc phải lớn hơn ngày bắt đầu.");
+                ModelState.AddModelError("EndDate", "NgÃ y káº¿t thÃºc pháº£i lá»›n hÆ¡n ngÃ y báº¯t Ä‘áº§u.");
             }
 
             if (ModelState.IsValid || (applyTo != "Single" && discount.DiscountPercent > 0))
@@ -73,7 +69,7 @@ namespace SmartTutor.Controllers.Admin
                 if (applyTo == "Single")
                 {
                     if (discount.CourseID > 0) courseIds.Add(discount.CourseID);
-                    else ModelState.AddModelError("CourseID", "Vui lòng chọn một khóa học.");
+                    else ModelState.AddModelError("CourseID", "Vui lÃ²ng chá»n má»™t khÃ³a há»c.");
                 }
                 else if (applyTo == "Category")
                 {
@@ -83,9 +79,9 @@ namespace SmartTutor.Controllers.Admin
                             .Where(c => c.CategoryID == categoryId.Value)
                             .Select(c => c.CourseID)
                             .ToListAsync();
-                        if (!courseIds.Any()) ModelState.AddModelError("", "Danh mục này không có khóa học nào.");
+                        if (!courseIds.Any()) ModelState.AddModelError("", "Danh má»¥c nÃ y khÃ´ng cÃ³ khÃ³a há»c nÃ o.");
                     }
-                    else ModelState.AddModelError("", "Vui lòng chọn một danh mục.");
+                    else ModelState.AddModelError("", "Vui lÃ²ng chá»n má»™t danh má»¥c.");
                 }
                 else if (applyTo == "All")
                 {
@@ -109,12 +105,12 @@ namespace SmartTutor.Controllers.Admin
                             _context.Add(newDiscount);
                         }
                         await _context.SaveChangesAsync();
-                        TempData["Success"] = "Thêm khuyến mãi thành công!";
+                        TempData["Success"] = "ThÃªm khuyáº¿n mÃ£i thÃ nh cÃ´ng!";
                         return RedirectToAction(nameof(Index));
                     }
                     catch (Exception ex)
                     {
-                        TempData["Error"] = "Lỗi khi lưu: " + ex.Message;
+                        TempData["Error"] = "Lá»—i khi lÆ°u: " + ex.Message;
                     }
                 }
             }
@@ -122,11 +118,10 @@ namespace SmartTutor.Controllers.Admin
             ViewBag.Categories = new SelectList(_context.Categories, "CategoryID", "CategoryName", categoryId);
             ViewBag.Courses = new SelectList(_context.Courses, "CourseID", "CourseName", discount.CourseID);
             ViewBag.ApplyTo = applyTo;
-            TempData["Error"] = "Vui lòng kiểm tra lại thông tin nhập vào.";
+            TempData["Error"] = "Vui lÃ²ng kiá»ƒm tra láº¡i thÃ´ng tin nháº­p vÃ o.";
             return View(discount);
         }
 
-        // GET: CourseDiscounts/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
@@ -138,7 +133,6 @@ namespace SmartTutor.Controllers.Admin
             return View(discount);
         }
 
-        // POST: CourseDiscounts/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("DiscountID,CourseID,DiscountPercent,StartDate,EndDate,Description")] CourseDiscount discount)
@@ -149,7 +143,7 @@ namespace SmartTutor.Controllers.Admin
 
             if (discount.EndDate <= discount.StartDate)
             {
-                ModelState.AddModelError("EndDate", "Ngày kết thúc phải lớn hơn ngày bắt đầu.");
+                ModelState.AddModelError("EndDate", "NgÃ y káº¿t thÃºc pháº£i lá»›n hÆ¡n ngÃ y báº¯t Ä‘áº§u.");
             }
 
             if (ModelState.IsValid)
@@ -158,7 +152,7 @@ namespace SmartTutor.Controllers.Admin
                 {
                     _context.Update(discount);
                     await _context.SaveChangesAsync();
-                    TempData["Success"] = "Cập nhật khuyến mãi thành công!";
+                    TempData["Success"] = "Cáº­p nháº­t khuyáº¿n mÃ£i thÃ nh cÃ´ng!";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
@@ -171,7 +165,6 @@ namespace SmartTutor.Controllers.Admin
             return View(discount);
         }
 
-        // POST: CourseDiscounts/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -181,7 +174,7 @@ namespace SmartTutor.Controllers.Admin
             {
                 _context.CourseDiscounts.Remove(discount);
                 await _context.SaveChangesAsync();
-                TempData["Success"] = "Đã xóa chương trình khuyến mãi thành công!";
+                TempData["Success"] = "ÄÃ£ xÃ³a chÆ°Æ¡ng trÃ¬nh khuyáº¿n mÃ£i thÃ nh cÃ´ng!";
             }
             return RedirectToAction(nameof(Index));
         }

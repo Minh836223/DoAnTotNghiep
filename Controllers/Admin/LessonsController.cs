@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +21,6 @@ namespace SmartTutor.Controllers.Admin
             _context = context;
         }
 
-        // GET: Lessons?courseId=5
         public async Task<IActionResult> Index(int courseId)
         {
             var course = await _context.Courses.FindAsync(courseId);
@@ -38,19 +37,16 @@ namespace SmartTutor.Controllers.Admin
             return View(lessons);
         }
 
-        // GET: Lessons/Create?courseId=5
         public IActionResult Create(int courseId)
         {
             ViewBag.CourseId = courseId;
             return View();
         }
 
-        // POST: Lessons/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("LessonID,CourseID,Title,Description,OrderNumber,MeetingLink,RecordLink,LessonDate,IsPreview")] Lesson lesson, IEnumerable<IFormFile> materialFiles)
         {
-            // Remove navigation properties to ensure validation passes
             ModelState.Remove("Course");
             ModelState.Remove("Materials");
             ModelState.Remove("StudentAssignments");
@@ -61,7 +57,6 @@ namespace SmartTutor.Controllers.Admin
                 _context.Add(lesson);
                 await _context.SaveChangesAsync();
 
-                // Handle Multiple Material Uploads
                 if (materialFiles != null && materialFiles.Any())
                 {
                     var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "materials");
@@ -92,15 +87,14 @@ namespace SmartTutor.Controllers.Admin
                     await _context.SaveChangesAsync();
                 }
 
-                TempData["Success"] = "Thêm bài học và tài liệu thành công!";
+                TempData["Success"] = "ThÃªm bÃ i há»c vÃ  tÃ i liá»‡u thÃ nh cÃ´ng!";
                 return RedirectToAction(nameof(Index), new { courseId = lesson.CourseID });
             }
             ViewBag.CourseId = lesson.CourseID;
-            TempData["Error"] = "Vui lòng kiểm tra lại thông tin bài học.";
+            TempData["Error"] = "Vui lÃ²ng kiá»ƒm tra láº¡i thÃ´ng tin bÃ i há»c.";
             return View(lesson);
         }
 
-        // GET: Lessons/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
@@ -112,14 +106,12 @@ namespace SmartTutor.Controllers.Admin
             return View(lesson);
         }
 
-        // POST: Lessons/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("LessonID,CourseID,Title,Description,OrderNumber,MeetingLink,RecordLink,LessonDate,IsPreview")] Lesson lesson, IEnumerable<IFormFile> materialFiles)
         {
             if (id != lesson.LessonID) return NotFound();
 
-            // Remove navigation properties
             ModelState.Remove("Course");
             ModelState.Remove("Materials");
             ModelState.Remove("StudentAssignments");
@@ -133,7 +125,6 @@ namespace SmartTutor.Controllers.Admin
                     var existingLesson = await _context.Lessons.FindAsync(id);
                     if (existingLesson == null) return NotFound();
 
-                    // Update properties
                     existingLesson.Title = lesson.Title;
                     existingLesson.Description = lesson.Description;
                     existingLesson.OrderNumber = lesson.OrderNumber;
@@ -143,7 +134,6 @@ namespace SmartTutor.Controllers.Admin
                     existingLesson.CourseID = lesson.CourseID;
                     existingLesson.IsPreview = lesson.IsPreview;
                     
-                    // Handle Multiple Material Uploads
                     if (materialFiles != null && materialFiles.Any())
                     {
                         var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "materials");
@@ -175,7 +165,7 @@ namespace SmartTutor.Controllers.Admin
 
                     _context.Update(existingLesson);
                     await _context.SaveChangesAsync();
-                    TempData["Success"] = "Cập nhật bài học thành công!";
+                    TempData["Success"] = "Cáº­p nháº­t bÃ i há»c thÃ nh cÃ´ng!";
                     return RedirectToAction(nameof(Index), new { courseId = existingLesson.CourseID });
                 }
                 catch (DbUpdateConcurrencyException)
@@ -185,15 +175,14 @@ namespace SmartTutor.Controllers.Admin
                 }
                 catch (Exception ex)
                 {
-                    TempData["Error"] = "Có lỗi xảy ra: " + ex.Message;
+                    TempData["Error"] = "CÃ³ lá»—i xáº£y ra: " + ex.Message;
                 }
             }
             ViewBag.CourseId = lesson.CourseID;
-            TempData["Error"] = "Vui lòng kiểm tra lại thông tin bài học.";
+            TempData["Error"] = "Vui lÃ²ng kiá»ƒm tra láº¡i thÃ´ng tin bÃ i há»c.";
             return View(lesson);
         }
 
-        // POST: Lessons/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -204,12 +193,11 @@ namespace SmartTutor.Controllers.Admin
             {
                 _context.Lessons.Remove(lesson);
                 await _context.SaveChangesAsync();
-                TempData["Success"] = "Xóa bài học thành công!";
+                TempData["Success"] = "XÃ³a bÃ i há»c thÃ nh cÃ´ng!";
             }
             return RedirectToAction(nameof(Index), new { courseId = courseId });
         }
 
-        // POST: Lessons/DeleteMaterial/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteMaterial(int id)
@@ -219,7 +207,6 @@ namespace SmartTutor.Controllers.Admin
             {
                 var lessonId = material.LessonID;
 
-                // Delete physical file
                 var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", material.FilePath.TrimStart('/'));
                 if (System.IO.File.Exists(filePath))
                 {
@@ -228,13 +215,12 @@ namespace SmartTutor.Controllers.Admin
 
                 _context.Materials.Remove(material);
                 await _context.SaveChangesAsync();
-                TempData["Success"] = "Xóa tài liệu thành công!";
+                TempData["Success"] = "XÃ³a tÃ i liá»‡u thÃ nh cÃ´ng!";
                 return RedirectToAction(nameof(Edit), new { id = lessonId });
             }
             return NotFound();
         }
 
-        // POST: Lessons/TogglePreview/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> TogglePreview(int id, int courseId)
@@ -244,13 +230,12 @@ namespace SmartTutor.Controllers.Admin
 
             if (!lesson.IsPreview)
             {
-                // Kiểm tra giới hạn: tối đa 2 bài thử mỗi khóa học
                 var previewCount = await _context.Lessons
                     .CountAsync(l => l.CourseID == lesson.CourseID && l.IsPreview);
 
                 if (previewCount >= 2)
                 {
-                    TempData["Error"] = "Mỗi khóa học chỉ được phép tối đa 2 bài học thử. Vui lòng bỏ đánh dấu bài hiện tại trước.";
+                    TempData["Error"] = "Má»—i khÃ³a há»c chá»‰ Ä‘Æ°á»£c phÃ©p tá»‘i Ä‘a 2 bÃ i há»c thá»­. Vui lÃ²ng bá» Ä‘Ã¡nh dáº¥u bÃ i hiá»‡n táº¡i trÆ°á»›c.";
                     return RedirectToAction(nameof(Index), new { courseId });
                 }
             }
@@ -260,8 +245,8 @@ namespace SmartTutor.Controllers.Admin
             await _context.SaveChangesAsync();
 
             TempData["Success"] = lesson.IsPreview
-                ? $"Bài '{lesson.Title}' đã được đặt làm học thử."
-                : $"Bài '{lesson.Title}' đã bỏ chế độ học thử.";
+                ? $"BÃ i '{lesson.Title}' Ä‘Ã£ Ä‘Æ°á»£c Ä‘áº·t lÃ m há»c thá»­."
+                : $"BÃ i '{lesson.Title}' Ä‘Ã£ bá» cháº¿ Ä‘á»™ há»c thá»­.";
 
             return RedirectToAction(nameof(Index), new { courseId });
         }
